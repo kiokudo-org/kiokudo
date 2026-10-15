@@ -56,7 +56,7 @@ export function verifySingleOwnerRequest(
         p.aud !== 'kiokudo-core' || p.method !== method || p.path !== path ||
         p.scope !== (isRead ? 'read' : 'write') ||
         typeof p.exp !== 'number' || !Number.isInteger(p.exp) ||
-        p.exp <= nowSeconds || p.exp > nowSeconds + 30) {
+        p.exp <= nowSeconds || p.exp > nowSeconds + 40) {
       return 'unauthorized';
     }
     if (!isRead && env.KIOKUDO_STAGING_WRITE_ENABLED !== 'true') {
