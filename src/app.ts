@@ -4,7 +4,6 @@ import { registerGrammarRoutes } from './routes/grammar.js';
 import { registerIeltsReadRoutes } from './routes/ielts.js';
 import { registerIeltsWriteRoutes } from './routes/ielts-writes.js';
 import { registerLearningRoutes } from './routes/learning-writes.js';
-import { registerContentRoutes } from './routes/content.js';
 import { verifyStagingDatabaseIdentity } from './db/staging-identity.js';
 import { verifySingleOwnerRequest } from './auth/single-owner.js';
 
@@ -39,7 +38,12 @@ export function buildApp(options: AppOptions = {}) {
 
   app.addHook('onRequest', async (request, reply) => {
     const path = request.url.split('?')[0];
-    if (path === '/api/v1/health') return;
+    if (
+      path === '/api/v1/health' ||
+      (path === '/' && (request.method === 'GET' || request.method === 'HEAD'))
+    ) {
+      return;
+    }
     // A service credential authenticates Web as a service, NOT a learner.
     const auth = request.headers.authorization;
     if (auth !== 'Bearer ' + serviceToken) {
@@ -64,6 +68,18 @@ export function buildApp(options: AppOptions = {}) {
     }
   });
 
+  app.get('/', async () => ({
+    status: 'ok',
+    service: 'kiokudo-core',
+    apiVersion: 'v1',
+    endpoints: {
+      health: '/api/v1/health',
+      status: '/api/v1/status',
+      grammar: '/api/v1/grammar',
+      ielts: '/api/v1/ielts/dashboard',
+    },
+  }));
+
   app.get('/api/v1/health', async () => ({
     status: 'ok', service: 'kiokudo-core', apiVersion: 'v1',
   }));
@@ -79,6 +95,5 @@ export function buildApp(options: AppOptions = {}) {
   registerIeltsReadRoutes(app, db);
   registerIeltsWriteRoutes(app, db);
   registerLearningRoutes(app, db);
-  registerContentRoutes(app, db);
   return app;
 }

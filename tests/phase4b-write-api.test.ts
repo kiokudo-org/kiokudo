@@ -25,9 +25,10 @@ async function setupWriteDb() {
       raw_score INTEGER, max_score INTEGER, current_score_band REAL, target_score_band REAL,
       session_status TEXT NOT NULL, created_at INTEGER NOT NULL)`,
     `CREATE TABLE ielts_practice_logs (
-      id TEXT PRIMARY KEY, session_id TEXT, question_number INTEGER NOT NULL, question_type TEXT,
-      user_answer TEXT, correct_answer TEXT, is_correct INTEGER, time_spent_seconds INTEGER,
-      submission_text TEXT, audio_url TEXT, criteria_scores TEXT, notes TEXT, created_at INTEGER NOT NULL)`,
+      id TEXT PRIMARY KEY, session_id TEXT NOT NULL, question_number INTEGER NOT NULL,
+      question_type TEXT, user_answer TEXT, correct_answer TEXT, is_correct INTEGER,
+      time_spent_seconds INTEGER, submission_text TEXT, audio_url TEXT,
+      criteria_scores TEXT, notes TEXT, created_at INTEGER NOT NULL)`,
     `CREATE TABLE ielts_mistakes (
       id TEXT PRIMARY KEY, log_id TEXT, session_id TEXT NOT NULL, mistake_category TEXT,
       root_cause_analysis TEXT, action_plan_for_improvement TEXT, is_resolved INTEGER NOT NULL, created_at INTEGER NOT NULL)`,
