@@ -1,0 +1,8 @@
+# Harness Engineering — Windsurf Rules (legacy single-file format)
+
+See .windsurf/rules/harness.md for the current rules.
+
+Read AGENTS.md at the project root. Implement one feature per session from features.json.
+Run bash init.sh at session start. Update claude-progress.txt and agents.json at session end.
+Never commit WIP to main. Layer order: Types → Config → Repo → Service → Runtime → UI.
+Blocked commands: rm, del, rmdir, kill, sudo, &&, ||.

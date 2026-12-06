@@ -1,0 +1,10 @@
+# Harness Engineering — Agent Rules (Zed / universal fallback)
+
+Read AGENTS.md at the project root first.
+
+Session start: bash init.sh → read claude-progress.txt → read features.json → check agents.json → claim one feature.
+Session end: run tests → run linter → commit → update features.json → update issues.json → update agents.json → append to claude-progress.txt.
+
+One feature per session. No WIP on main. Layer order: Types → Config → Repo → Service → Runtime → UI.
+Blocked: rm, del, rmdir, kill, sudo, &&, ||.
+All bugs go in issues.json AND GitHub Issues. All blockers escalate immediately.

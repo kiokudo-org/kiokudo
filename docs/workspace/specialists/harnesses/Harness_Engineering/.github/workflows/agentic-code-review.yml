@@ -1,0 +1,104 @@
+name: Agentic Code Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review]
+
+jobs:
+  harness-validation:
+    name: Harness protocol checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Confirm feature reference in PR title or body
+        run: |
+          PR_BODY="${{ github.event.pull_request.body }}"
+          PR_TITLE="${{ github.event.pull_request.title }}"
+          if echo "$PR_TITLE$PR_BODY" | grep -qE 'feat-[0-9]{3}'; then
+            echo "Feature reference found."
+          else
+            echo "WARNING: No feat-NNN reference in PR title or body."
+            echo "Add the feature ID from features.json to the PR description."
+          fi
+
+      - name: Validate features.json is updated
+        run: |
+          python3 - <<'EOF'
+          import json, sys
+
+          with open("features.json") as f:
+              data = json.load(f)
+
+          in_progress = [f for f in data["features"] if f["status"] == "in_progress"]
+          if in_progress:
+              print(f"WARNING: {len(in_progress)} feature(s) still in_progress:")
+              for f in in_progress:
+                  print(f"  - {f['id']}: {f['name']}")
+              print("Ensure features.json is updated before merging.")
+          else:
+              print("features.json: no stuck in_progress features.")
+          EOF
+
+      - name: Check issues.json for open critical issues
+        run: |
+          python3 - <<'EOF'
+          import json, sys
+
+          with open("issues.json") as f:
+              data = json.load(f)
+
+          critical = [
+              i for i in data["issues"]
+              if i["status"] == "open" and i["priority"] == "critical"
+          ]
+          if critical:
+              print(f"FAIL: {len(critical)} open critical issue(s) must be resolved before merge:")
+              for i in critical:
+                  print(f"  - {i['id']}: {i['title']}")
+              sys.exit(1)
+          else:
+              print("No open critical issues.")
+          EOF
+
+      - name: Verify progress log was updated
+        run: |
+          python3 - <<'EOF'
+          import subprocess, sys
+
+          # Check if claude-progress.txt was modified in this PR's commits
+          result = subprocess.run(
+              ["git", "diff", "origin/main...HEAD", "--name-only"],
+              capture_output=True, text=True
+          )
+          changed = result.stdout.strip().split("\n")
+          if "claude-progress.txt" in changed:
+              print("claude-progress.txt was updated in this PR.")
+          else:
+              print("WARNING: claude-progress.txt was not updated in this PR.")
+              print("Run /session-end or @session-end before opening the PR.")
+          EOF
+
+  structural-checks:
+    name: Structural integrity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Layer constraint tests
+        run: |
+          if [ -f tests/test_layer_constraints.sh ]; then
+            bash tests/test_layer_constraints.sh
+          else
+            echo "Layer constraint tests not yet implemented — skipping."
+          fi
+
+      - name: No debug code in PR
+        run: |
+          if grep -rn --include="*.py" --include="*.ts" --include="*.js" \
+            -e "console\.log" -e "print(\"DEBUG" -e "breakpoint()" \
+            --exclude-dir=".git" --exclude-dir="node_modules" . ; then
+            echo "WARNING: Debug statements found. Review before merge."
+          else
+            echo "No debug statements found."
+          fi

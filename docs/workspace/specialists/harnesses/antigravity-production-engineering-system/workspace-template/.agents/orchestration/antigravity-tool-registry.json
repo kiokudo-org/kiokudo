@@ -1,0 +1,264 @@
+{
+  "schemaVersion": "1.1.0",
+  "title": "Antigravity Platform Tool Adapter Registry",
+  "description": "Platform adapter registry mapping Antigravity tool names to portable semantic capabilities, access levels, agent roles, and risk. The adapter is not the portable policy source.",
+  "tools": {
+    "view_file": {
+      "name": "view_file",
+      "category": "filesystem",
+      "access": "read",
+      "risk": "low",
+      "supportedAgentTypes": [
+        "all"
+      ],
+      "minPlatformVersion": "1.0.0",
+      "capability": "filesystem.read"
+    },
+    "list_dir": {
+      "name": "list_dir",
+      "category": "filesystem",
+      "access": "read",
+      "risk": "low",
+      "supportedAgentTypes": [
+        "all"
+      ],
+      "minPlatformVersion": "1.0.0",
+      "capability": "filesystem.read"
+    },
+    "grep_search": {
+      "name": "grep_search",
+      "category": "search",
+      "access": "read",
+      "risk": "low",
+      "supportedAgentTypes": [
+        "all"
+      ],
+      "minPlatformVersion": "1.0.0",
+      "capability": "filesystem.read"
+    },
+    "find_by_name": {
+      "name": "find_by_name",
+      "category": "search",
+      "access": "read",
+      "risk": "low",
+      "supportedAgentTypes": [
+        "all"
+      ],
+      "minPlatformVersion": "1.0.0",
+      "capability": "filesystem.read"
+    },
+    "write_to_file": {
+      "name": "write_to_file",
+      "category": "filesystem",
+      "access": "write",
+      "risk": "medium",
+      "supportedAgentTypes": [
+        "coordinator",
+        "implementer",
+        "architect",
+        "database-specialist",
+        "release-engineer",
+        "test-engineer"
+      ],
+      "minPlatformVersion": "1.0.0",
+      "capability": "filesystem.write"
+    },
+    "replace_file_content": {
+      "name": "replace_file_content",
+      "category": "filesystem",
+      "access": "write",
+      "risk": "medium",
+      "supportedAgentTypes": [
+        "coordinator",
+        "implementer",
+        "architect",
+        "database-specialist",
+        "release-engineer",
+        "test-engineer"
+      ],
+      "minPlatformVersion": "1.0.0",
+      "capability": "filesystem.write"
+    },
+    "multi_replace_file_content": {
+      "name": "multi_replace_file_content",
+      "category": "filesystem",
+      "access": "write",
+      "risk": "medium",
+      "supportedAgentTypes": [
+        "coordinator",
+        "implementer",
+        "architect",
+        "database-specialist",
+        "release-engineer",
+        "test-engineer"
+      ],
+      "minPlatformVersion": "2.0.0",
+      "capability": "filesystem.write"
+    },
+    "run_command": {
+      "name": "run_command",
+      "category": "execution",
+      "access": "execute",
+      "risk": "high",
+      "supportedAgentTypes": [
+        "coordinator",
+        "implementer",
+        "test-engineer",
+        "release-engineer",
+        "database-specialist",
+        "security-reviewer"
+      ],
+      "minPlatformVersion": "1.0.0",
+      "capability": "process.execute"
+    },
+    "read_url_content": {
+      "name": "read_url_content",
+      "category": "network",
+      "access": "read",
+      "risk": "low",
+      "supportedAgentTypes": [
+        "all"
+      ],
+      "minPlatformVersion": "1.0.0",
+      "capability": "network.read"
+    },
+    "search_web": {
+      "name": "search_web",
+      "category": "network",
+      "access": "read",
+      "risk": "low",
+      "supportedAgentTypes": [
+        "all"
+      ],
+      "minPlatformVersion": "1.0.0",
+      "capability": "network.read"
+    },
+    "ask_question": {
+      "name": "ask_question",
+      "category": "interaction",
+      "access": "read",
+      "risk": "low",
+      "supportedAgentTypes": [
+        "coordinator"
+      ],
+      "minPlatformVersion": "1.0.0",
+      "capability": "agent.interact"
+    },
+    "schedule": {
+      "name": "schedule",
+      "category": "orchestration",
+      "access": "execute",
+      "risk": "low",
+      "supportedAgentTypes": [
+        "coordinator"
+      ],
+      "minPlatformVersion": "2.0.0",
+      "capability": "agent.schedule"
+    },
+    "manage_task": {
+      "name": "manage_task",
+      "category": "orchestration",
+      "access": "execute",
+      "risk": "low",
+      "supportedAgentTypes": [
+        "coordinator"
+      ],
+      "minPlatformVersion": "2.0.0",
+      "capability": "agent.task_manage"
+    },
+    "call_mcp_tool": {
+      "name": "call_mcp_tool",
+      "category": "mcp",
+      "access": "execute",
+      "risk": "medium",
+      "supportedAgentTypes": [
+        "coordinator",
+        "implementer",
+        "architect"
+      ],
+      "minPlatformVersion": "2.0.0",
+      "capability": "external.tool_execute"
+    },
+    "list_resources": {
+      "name": "list_resources",
+      "category": "mcp",
+      "access": "read",
+      "risk": "low",
+      "supportedAgentTypes": [
+        "all"
+      ],
+      "minPlatformVersion": "2.0.0",
+      "capability": "external.resource_read"
+    },
+    "read_resource": {
+      "name": "read_resource",
+      "category": "mcp",
+      "access": "read",
+      "risk": "low",
+      "supportedAgentTypes": [
+        "all"
+      ],
+      "minPlatformVersion": "2.0.0",
+      "capability": "external.resource_read"
+    },
+    "generate_image": {
+      "name": "generate_image",
+      "category": "multimedia",
+      "access": "write",
+      "risk": "low",
+      "supportedAgentTypes": [
+        "coordinator",
+        "implementer"
+      ],
+      "minPlatformVersion": "2.0.0",
+      "capability": "artifact.write"
+    },
+    "invoke_subagent": {
+      "name": "invoke_subagent",
+      "category": "orchestration",
+      "access": "execute",
+      "risk": "medium",
+      "supportedAgentTypes": [
+        "coordinator"
+      ],
+      "minPlatformVersion": "2.0.0",
+      "capability": "agent.delegate"
+    },
+    "define_subagent": {
+      "name": "define_subagent",
+      "category": "orchestration",
+      "access": "execute",
+      "risk": "medium",
+      "supportedAgentTypes": [
+        "coordinator"
+      ],
+      "minPlatformVersion": "2.0.0",
+      "capability": "agent.configure"
+    },
+    "manage_subagents": {
+      "name": "manage_subagents",
+      "category": "orchestration",
+      "access": "execute",
+      "risk": "medium",
+      "supportedAgentTypes": [
+        "coordinator"
+      ],
+      "minPlatformVersion": "2.0.0",
+      "capability": "agent.delegate"
+    },
+    "send_message": {
+      "name": "send_message",
+      "category": "orchestration",
+      "access": "execute",
+      "risk": "low",
+      "supportedAgentTypes": [
+        "coordinator"
+      ],
+      "minPlatformVersion": "2.0.0",
+      "capability": "agent.communicate"
+    }
+  },
+  "adapter": "antigravity",
+  "unknownToolPolicy": "force_ask",
+  "unknownCapabilityPolicy": "deny"
+}

@@ -1,0 +1,12 @@
+.worktrees/
+.superpowers/
+.DS_Store
+node_modules/
+scratch/
+.gemini/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/

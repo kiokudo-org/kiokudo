@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "issues.schema.json",
+  "title": "Issue Registry",
+  "description": "Schema for issues.json — local bug and blocker registry.",
+  "type": "object",
+  "required": ["issues"],
+  "properties": {
+    "_comment": { "type": "string" },
+    "_schema": { "type": "object" },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "type", "status", "priority"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(ISS|GH)-[0-9]{3,}$"
+          },
+          "title": { "type": "string", "minLength": 1 },
+          "type": {
+            "type": "string",
+            "enum": ["bug", "blocker", "security", "entropy", "feature", "improvement", "question"]
+          },
+          "status": {
+            "type": "string",
+            "enum": ["open", "in_progress", "resolved", "wontfix"]
+          },
+          "priority": {
+            "type": "string",
+            "enum": ["critical", "high", "medium", "low"]
+          },
+          "feature_ref": { "type": ["string", "null"] },
+          "github_issue": { "type": ["integer", "null"] },
+          "github_url": { "type": ["string", "null"] },
+          "reported_session": { "type": ["string", "null"] },
+          "closed_session": { "type": ["string", "null"] },
+          "description": { "type": "string" },
+          "reproduction": { "type": ["string", "null"] },
+          "notes": { "type": ["string", "null"] }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": true
+}

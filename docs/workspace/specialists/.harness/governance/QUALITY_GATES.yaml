@@ -1,0 +1,355 @@
+schema_version: "1.0"
+policy:
+  skip_allowed: false
+  mutate_data_to_pass_allowed: false
+  default_max_retries: 2
+  solo_researcher_disclosure: "independent_human_review = NOT_MET (solo researcher)"
+
+gates:
+  - gate_id: QG-SEC
+    stage: cross_cutting_security
+    name: "Pre-Adoption Tool & Skill Security Gate"
+    preconditions:
+      - "Target repository or skill exists as a pinned local Git commit"
+    required_artifacts:
+      - "License check entry in LICENSE_REPORT.md"
+      - "Read-only static scan JSON from awesome-academic-skills/framework/scanner/security_scan.py"
+    validation_procedure: "Run security_scan.py --json against local clone without executing target code; verify license allows intended use; inspect all HIGH/MEDIUM hits manually."
+    pass_criteria:
+      - "Permissive license (MIT/Apache-2.0/BSD/CC0) if code is copied or adapted"
+      - "Zero unmitigated HIGH risks (no bypassPermissions, no shell=True on untrusted input, no external data exfiltration bridges, no curl|sh execution)"
+    fail_criteria:
+      - "Missing license (All Rights Reserved) when code copying is requested"
+      - "CC-BY-NC-4.0 code mixed into commercial platform deliverables"
+      - "Unmitigated remote code execution or exfiltration path"
+    responsible_reviewer: "integrity-auditor"
+    failure_handling: "Block adoption, classify repo as REFERENCE or REJECTED, log reason in audit_log.jsonl."
+    required_approval: "Human Researcher"
+    max_retries: 1
+
+  - gate_id: QG-01
+    stage: stage_01_protocol_validation
+    name: "Protocol v1.0 & Title/Abstract Seed-Recall Calibration Gate"
+    preconditions:
+      - "Phase 0 workspace audit complete"
+      - "Milestone C minimal harness smoke tests passed"
+    required_artifacts:
+      - "research/slr-v1/protocol/review-protocol.md"
+      - "research/slr-v1/protocol/ie_criteria.md"
+      - "research/slr-v1/protocol/search-strings.md"
+      - "research/slr-v1/protocol/calibration_report.json"
+    validation_procedure: "Check all mandatory RBL-1 Step 1 protocol sections exist; run dry-run Title/Abstract hit-count and seed-recall check against 14 Week 6 core papers + 15 watchlist papers across >=3 open sources."
+    pass_criteria:
+      - "All fixed (IC-L/T/E, EC-D/A/S/N) and RQ-specific (IC-Y/P/I, EC-O) criteria defined with explicit 2-stream boundary (museum domain vs general RAG sufficiency/citation methodology)"
+      - "Queries enforce Title/Abstract scope (zero OpenAlex full-text ?search=)"
+      - "At least 3 reproducible scholarly sources return valid responses"
+      - "Seed recall improves materially over v0 baseline (8/14 core) and total hit volume is screenable"
+      - "Solo-researcher disclosure and cutoff date recorded"
+    fail_criteria:
+      - "Full-text search detected or <3 reachable sources"
+      - "Core methodology seeds (e.g., P055, P018, P078, ALCE) missed without documented reason"
+      - "Unscreenable hit explosion (>5,000 raw records without tightening)"
+    responsible_reviewer: "integrity-auditor + Human Researcher"
+    failure_handling: "Stop before formal export; tune Title/Abstract synonym blocks and re-run calibration dry run (max 3 iterations); never silently alter IC/EC after formal search."
+    required_approval: "MANDATORY Human Researcher Protocol Lock (recorded with protocol_sha256)"
+    max_retries: 3
+
+  - gate_id: QG-02
+    stage: stage_02_literature_search
+    name: "Formal Multi-Source Search & Provenance Gate"
+    preconditions:
+      - "QG-01 == PASS with locked protocol_sha256"
+    required_artifacts:
+      - "research/slr-v1/raw/* (immutable raw exports per database)"
+      - "research/slr-v1/protocol/search-log.md"
+      - "search_runs rows in .harness/state/slr_ledger.sqlite"
+    validation_procedure: "Verify >=3 distinct databases logged with verbatim queries, exact run date, reported hit count, exported hit count, and SHA-256 digests of raw files."
+    pass_criteria:
+      - ">=3 databases successfully exported and hashed"
+      - "Every raw export matches its search-log.md entry verbatim"
+      - "Zero unlogged or LLM-fabricated records injected into raw/"
+    fail_criteria:
+      - "Any source HTTP failure left undocumented or <3 sources exported"
+      - "Missing SHA-256 or query provenance"
+    responsible_reviewer: "integrity-auditor"
+    failure_handling: "Halt before Stage 3; retry transient HTTP 429/5xx up to 3 times; if a source stays unreachable, propose protocol amendment for human approval."
+    required_approval: "Human Researcher sign-off if source substitution is needed"
+    max_retries: 3
+
+  - gate_id: QG-03
+    stage: stage_03_corpus_management
+    name: "13-Column Schema, Deduplication & Metadata Integrity Gate"
+    preconditions:
+      - "QG-02 == PASS"
+    required_artifacts:
+      - "research/slr-v1/corpus/01_all_records.csv"
+      - "research/slr-v1/corpus/dedup_summary.json"
+      - "research/slr-v1/corpus/conflict_report.csv"
+    validation_procedure: "Deterministic Python schema check on 100% of rows in 01_all_records.csv: verify all 13 RBL-1 columns exist, record_id uniqueness, blank rates (doi/abstract/year/title), residual normalized-title duplicates, and CONFLICTING_DOI inspection log."
+    pass_criteria:
+      - "Exact 13 RBL-1 columns present and populated per schema"
+      - "Unique stable record_id across 100% of rows; zero silent row drops"
+      - "Blank abstract rate < 50% per source (RBL-1 Step 3 threshold)"
+      - "All CONFLICTING_DOI rows explicitly isolated in conflict_report.csv"
+      - "Raw export counts - EC-D duplicates == unique corpus rows"
+    fail_criteria:
+      - "Any required RBL-1 column missing (ISS-03 regression)"
+      - "Source blank abstract rate >= 50% without API backfill"
+      - "Arithmetic discrepancy in dedup counts"
+    responsible_reviewer: "integrity-auditor"
+    failure_handling: "Stop before Stage 4; run API abstract backfill by DOI or fix adapter bug; never mutate raw/ files."
+    required_approval: "Human Researcher if CONFLICTING_DOI adjudication changes counts"
+    max_retries: 2
+
+  - gate_id: QG-04
+    stage: stage_04_screening_pilot
+    name: "Stratified V1 Screening Pilot Clearance Gate"
+    preconditions:
+      - "QG-03 == PASS"
+      - "ISS-02 (20% ALL V1 crosscheck) and ISS-04 (v2 schema + 2-stream prompt sync) verified fixed in screening_adapter.py"
+    required_artifacts:
+      - "research/slr-v1/screening/pilot_v1/pilot_eval_sample.csv (held-out from any prompt tuning)"
+      - "research/slr-v1/screening/pilot_v1/human_gold_labels.csv"
+      - "research/slr-v1/screening/pilot_v1/pilot_metrics.json"
+    validation_procedure: "Evaluate screening workflow on stratified held-out sample containing: in-domain positive controls, out-of-domain methodology positive controls (e.g., ALCE/Sufficiency/Citation), clear negatives, near-boundary cases, and missing-abstract cases; verify 100% verbatim quotes, valid JSON schema, and zero auto-exclusion of missing-abstract rows."
+    pass_criteria:
+      - "100% schema validity and 100% verbatim quote verification"
+      - "100% of missing-abstract cases routed to UNSURE (0 false EXCLUDE)"
+      - "0 definite false exclusions on positive controls (including out-of-domain methodology controls)"
+      - "Held-out evaluation sample strictly disjoint from any prompt-tuning subset"
+      - "Agreement with human gold labels meets pre-agreed recall floor (>=95% sensitivity on INCLUDE+UNSURE)"
+    fail_criteria:
+      - "Any positive control (especially out-of-domain methodology) falsely excluded"
+      - "Any missing-abstract record auto-excluded"
+      - "Prompt-tuning data leaked into evaluation metrics"
+    responsible_reviewer: "integrity-auditor + Human Researcher"
+    failure_handling: "Set pilot_status=pilot_failed and full_run_recommended=false; revise prompt/rules on tuning set only and re-test on fresh held-out sample (max 2 iterations); escalate to human-only / ASReview workflow if still failing."
+    required_approval: "MANDATORY Human Researcher Pilot Clearance before Stage 5"
+    max_retries: 2
+
+  - gate_id: QG-05
+    stage: stage_05_screening_v1
+    name: "Full V1 Title/Abstract Screening Completeness Gate"
+    preconditions:
+      - "QG-04 == PASS for identical protocol_sha256 and corpus_sha256"
+    required_artifacts:
+      - "research/slr-v1/screening/02_after_screening_v1.csv"
+      - "screening_v1 table in .harness/state/slr_ledger.sqlite"
+    validation_procedure: "Verify 100% of unique records have explicit human/adjudicated decision (or human-approved stopping rule), zero unread records coded as EXCLUDE, zero missing-abstract records auto-excluded, and AI vs human columns strictly separated."
+    pass_criteria:
+      - "Every record in 01_all_records.csv (deduped) accounted for in 02_after_screening_v1.csv"
+      - "Every EXCLUDE has a valid EC/IC reason code"
+      - "No unread record marked EXCLUDE; no unapproved stopping rule applied"
+    fail_criteria:
+      - "Silent omission of records or unreviewed AI labels copied into final_adjudicated_decision"
+    responsible_reviewer: "integrity-auditor + Human Researcher"
+    failure_handling: "Resume from last checkpoint for unscreened batch; never auto-close incomplete batches."
+    required_approval: "MANDATORY Human Researcher V1 Sign-Off"
+    max_retries: 2
+
+  - gate_id: QG-06
+    stage: stage_06_crosschecking
+    name: "V1 20% Stratified Cross-Check Gate"
+    preconditions:
+      - "QG-05 == PASS"
+    required_artifacts:
+      - "research/slr-v1/screening/crosscheck_v1.csv"
+      - "research/slr-v1/screening/crosscheck_v1_metrics.json"
+    validation_procedure: "Draw seeded random 20% sample across ALL V1 records (both INCLUDE/UNSURE and EXCLUDE — fixing ISS-02); run blinded review; compute agreement rate and Cohen's kappa; log reviewer type."
+    pass_criteria:
+      - "Sample size >= 20% of ALL V1 records (includes both INCLUDE and EXCLUDE) with logged random seed"
+      - "Cohen's kappa >= 0.70 (target >= 0.80 per week7_full_content.md#L1892)"
+      - "Every disagreement has an explicit adjudicated resolution logged"
+      - "Reviewer status honestly tagged (independent_human_review = NOT_MET (solo researcher) if no 2nd human)"
+    fail_criteria:
+      - "Sample drawn from EXCLUDE only (ISS-02 regression)"
+      - "Cohen's kappa < 0.70"
+      - "AI rerun misrepresented as independent human review"
+    responsible_reviewer: "integrity-auditor + Human Researcher"
+    failure_handling: "Halt Stage 7; clarify ambiguous IC/EC rules, log update in search-log.md, and re-screen affected records."
+    required_approval: "MANDATORY Human Researcher Disagreement Adjudication"
+    max_retries: 2
+
+  - gate_id: QG-07
+    stage: stage_07_fulltext_v2
+    name: "Legal Full-Text Retrieval & V2 Screening Gate"
+    preconditions:
+      - "QG-06 == PASS"
+    required_artifacts:
+      - "research/slr-v1/papers/ (Author_Year_Keyword.pdf)"
+      - "research/slr-v1/papers/retrieval_log.csv"
+      - "research/slr-v1/screening/03_final_included.csv"
+    validation_procedure: "Validate every downloaded PDF has valid %PDF- magic bytes and readable text; verify EC-A assigned only after exhausting legal retrieval chain; verify every INCLUDE row has near_rq (P/I/C/O) and qualifying preprints (>=3 PICO) are logged as counter-evidence candidates."
+    pass_criteria:
+      - "100% of V1 INCLUDE + UNSURE records resolved to V2 INCLUDE, V2 EXCLUDE (with code), or EC-A (with documented legal attempts)"
+      - "100% of V2 INCLUDE records have non-empty near_rq and verifiable PDF/page provenance"
+      - "Preprints excluded under IC-T with >=3 PICO overlap preserved as counter-evidence candidates"
+    fail_criteria:
+      - "Unverified or corrupted PDFs counted as retrieved"
+      - "EC-A applied without documented legal retrieval attempts"
+    responsible_reviewer: "integrity-auditor + Human Researcher"
+    failure_handling: "Retry OA resolution / manual author request; log unresolved paywalled papers honestly as EC-A."
+    required_approval: "MANDATORY Human Researcher Final V2 Decisions"
+    max_retries: 2
+
+  - gate_id: QG-08
+    stage: stage_08_snowballing
+    name: "1-Round Backward & Forward Snowballing Gate"
+    preconditions:
+      - "QG-07 == PASS"
+    required_artifacts:
+      - "Updated research/slr-v1/protocol/search-log.md (seed table + snowball table)"
+      - "Updated 01_all_records.csv / 02 / 03 with source=snowball-back|snowball-fwd and seed=DOI"
+    validation_procedure: "Verify seed chosen strictly from formal V2 INCLUDE using RBL-1 Step 7 tie-break rules; verify dedup against main corpus (EC-D), existence check via verify_papers.py, and full V1+V2 screening on novel candidates."
+    pass_criteria:
+      - "At least 1 formal backward + forward snowballing iteration logged with seed rationale and filter (if >200 citations)"
+      - "Snowball branch cleanly separated via source column for PRISMA"
+    fail_criteria:
+      - "Snowball records mixed into main search branch or missing seed DOI"
+    responsible_reviewer: "integrity-auditor"
+    failure_handling: "Repair provenance tags in slr_ledger.sqlite before regenerating CSVs."
+    required_approval: "Human Researcher confirmation of seed & newly included snowball papers"
+    max_retries: 2
+
+  - gate_id: QG-09
+    stage: stage_09_evidence_extraction
+    name: "10-Column Evidence Table & Citation Integrity Gate"
+    preconditions:
+      - "QG-08 == PASS"
+    required_artifacts:
+      - "research/slr-v1/synthesis/evidence-table-merged.md"
+      - "research/slr-v1/synthesis/crosscheck_extraction.md"
+      - "research/slr-v1/synthesis/citation_verification_report.json"
+    validation_procedure: "Run deterministic validator checking all 10 RBL-1 Step 9 columns (including Đối chứng and 4-question Tin cậy score), >=20% (min 3 papers) extraction crosscheck with <=10% cell divergence, Primary citation verification (EXT-01 verify_citations.py), and Independent Verifier (EXT-06 cx_verify.py)."
+    pass_criteria:
+      - "All 10 required RBL-1 Step 9 columns populated for 100% of formal INCLUDE papers"
+      - "Pilot extraction of 2-3 papers logged before batch extraction"
+      - "Extraction crosscheck covers >=20% (min 3 papers, prioritizing near_rq >=3) with <=10% cell divergence"
+      - "Zero unverified or retracted citations (0 unresolved DOIs/titles)"
+      - "Missing numbers recorded as N/A (never imputed); 'không so' distinguished from N/A"
+    fail_criteria:
+      - "Missing Đối chứng or Tin cậy columns (ISS-03 regression)"
+      - ">10% cell divergence in crosscheck (triggers full table re-audit)"
+      - "Any fabricated or unverified citation"
+    responsible_reviewer: "integrity-auditor + Human Researcher"
+    failure_handling: "If >10% cell divergence, halt Stage 10 and re-audit entire evidence table against source PDFs."
+    required_approval: "MANDATORY Human Researcher Evidence Table Sign-Off"
+    max_retries: 2
+
+  - gate_id: QG-10
+    stage: stage_10_prisma
+    name: "Deterministic PRISMA 2020 Reconciliation Gate"
+    preconditions:
+      - "QG-09 == PASS"
+    required_artifacts:
+      - "research/slr-v1/synthesis/prisma_counts.json"
+      - "research/slr-v1/synthesis/prisma-team.md"
+      - "research/slr-v1/synthesis/rq-evidence-map.md"
+    validation_procedure: "Export counts deterministically from slr_ledger.sqlite and run EXT-01 prisma_flow.py (must exit 0 without --allow-unlogged); reconcile counts against raw/, 01, 02, 03 CSV row counts and evidence-table-merged.md."
+    pass_criteria:
+      - "prisma_flow.py exits 0 with every DB backed by search_log"
+      - "Exact arithmetic conservation across identification -> dedup -> V1 -> V2 -> snowball -> final included"
+      - "Final included count == exact rows in evidence-table-merged.md"
+      - "All 5 mandatory RBL-1 Step 11 SLR limitations documented (incl. solo-researcher disclosure and IEEE/ACM coverage limit)"
+    fail_criteria:
+      - "Any arithmetic mismatch (exit 1) or LLM-typed counts disagreeing with CSV/SQLite"
+    responsible_reviewer: "integrity-auditor"
+    failure_handling: "Trace discrepancy in slr_ledger.sqlite; never fudge numbers to force balance."
+    required_approval: "Human Researcher review of PRISMA & Limitations"
+    max_retries: 2
+
+  - gate_id: QG-11
+    stage: stage_11_rq_validation
+    name: "RBL-2 Gates P1-P5, Counter-Evidence & RQ Lock Gate"
+    preconditions:
+      - "QG-10 == PASS"
+    required_artifacts:
+      - "research/slr-v1/validation/gate_p1_p5_report.json"
+      - "research/slr-v1/validation/rq-validation.md"
+    validation_procedure: "Run automated RBL-2 Gates P1-P5 (P1 >=12 included, P2 >=90% Tool/LLM, P3 >=50% numeric Results, P4 >=50% Limitations, P5 specific Metrics); run EXT-03 reality-gate & astar-novelty + EXT-01 ara-rigor-reviewer; verify 2-3 strongest papers from last 12 months included; verify Part A & Part B feasibility."
+    pass_criteria:
+      - "All 5 RBL-2 gates (P1-P5) PASS"
+      - "Counter-evidence table checks every near_rq >=3 paper (incl. preprints) + 2-3 recent strong papers with verbatim limitation quotes and section/page refs"
+      - "Nearest-paper alignment explicitly compares P008 (ViCH-QA/SACR), P055, P001 (MuseRAG++), P052 (EPRAG), P050"
+      - "Feasibility Part A (metric, baseline, H0/H1, threshold source, sample size N) passes BEFORE Part B (resources/datasets)"
+    fail_criteria:
+      - "Any of P1-P5 fails (if P1 < 12, trigger L1-L3 supplemental search logged in search-log.md)"
+      - "Novelty claimed without counter-evidence check or Part A unmeasurable"
+    responsible_reviewer: "integrity-auditor + Human Researcher"
+    failure_handling: "If P1 fails, execute L1-L3 supplemental search; if RQ is fully solved (4/4 replication), decide explicitly with human whether to reframe/extend or run documented replication."
+    required_approval: "MANDATORY Human Researcher Paper 1 RQ Lock"
+    max_retries: 2
+
+  - gate_id: QG-12
+    stage: stage_12_experiment_design
+    name: "RBL-3 Proposal Freeze & Pre-Experiment Gate"
+    preconditions:
+      - "QG-11 == PASS with locked Paper 1 RQ"
+    required_artifacts:
+      - "research/proposal/proposal.md"
+      - "research/proposal/proposal_en.docx"
+      - "research/proposal/budget_estimate.json"
+    validation_procedure: "Verify all 7 design elements, all 8 RBL-3 sections, paired/independent statistical test + effect size match, Case 1/2/3 threshold provenance (mini-pilot 5-10 items if Case 3), API cost including output tokens + 20% buffer, and RBL-3 Step 6 checklist."
+    pass_criteria:
+      - "All RBL-3 Step 6 checklist items satisfied"
+      - "Datasets verified downloadable/accessible (VNMH corpus plan, verified Wikipedia subset, ViCH-QA status confirmed)"
+      - "Stopping rule, K repeats, random seeds, and INVALID-handling policy locked"
+      - "Cost budget approved by human"
+    fail_criteria:
+      - "Missing output-token cost calculation, unverified dataset ('will find later'), or mismatched statistical test"
+    responsible_reviewer: "integrity-auditor + Human Researcher"
+    failure_handling: "Revise proposal sections before locking; do NOT start RBL-4 full experiments until human freezes proposal (git tag proposal-v1)."
+    required_approval: "MANDATORY Human Researcher Proposal Freeze & Budget Sign-Off"
+    max_retries: 2
+
+  - gate_id: QG-EXP
+    stage: rbl_04_experiments
+    name: "RBL-4 Technical Pilot, Heritage Corpus Integrity & Sealed Experiment Gate"
+    preconditions:
+      - "QG-12 == PASS with frozen proposal.md (git tag proposal-v1) and approved API budget"
+      - "Technical pilot passed before full N x K experiment execution (Week 7 §13 Principle 4)"
+    required_artifacts:
+      - "scraper/heritage_corpus/data/quality_report.json (expanded VNMH + verified corpus)"
+      - "research/experiments/runs/ (raw run logs with exact model snapshot, temperature, prompt_sha256, seeds, INVALID tags)"
+      - "research/experiments/stats_report.json (assumption checks + p-values + effect sizes + INVALID rates)"
+    validation_procedure: "Verify immutable SHA-256 of scraper/crawled_artifacts_production.csv; run heritage_corpus 28 internal tests + 17 scraper unittests + frontend tsc --noEmit; verify zero pilot/test split leakage, zero imputed INVALID responses, statistical test assumption checks executed before reading p-values, and any N < 80% shortfall documented via formal Amendment + exploratory label."
+    pass_criteria:
+      - "45/45 heritage_corpus/scraper tests PASS and immutable corpus SHA-256 unchanged"
+      - "Technical pilot completed on disjoint pilot items before sealed test execution"
+      - "100% of API/model failures recorded honestly as INVALID with separate INVALID rate reported"
+      - "Statistical assumptions verified prior to reporting p-values AND effect sizes"
+      - "No post-freeze changes to RQ, metric, threshold, prompt, or model family without written Amendment vX"
+    fail_criteria:
+      - "Any silent imputation or dropping of INVALID responses"
+      - "HARKing or unreported prompt/threshold edits after proposal-v1 freeze"
+      - "Pilot items leaked into frozen test evaluation split"
+      - "Immutable dataset SHA-256 drift or failing regression tests"
+    responsible_reviewer: "integrity-auditor + Human Researcher"
+    failure_handling: "Halt experiment progression; log defect in audit_log.jsonl; issue formal written Proposal Amendment vX before any rerun (max 1 technical-pilot re-verification per Week 7 §13)."
+    required_approval: "MANDATORY Human Researcher Sign-Off before full paid runs and on any Amendment"
+    max_retries: 1
+
+  - gate_id: QG-PUB
+    stage: rbl_05_manuscript
+    name: "RBL-5 Manuscript Citation Integrity, Claim Traceability & Publication Gate"
+    preconditions:
+      - "QG-EXP == PASS with frozen RBL-4 metrics and stats_report.json"
+    required_artifacts:
+      - "research/manuscript/paper1/ (draft + citations.bib + draft revision history)"
+      - "research/manuscript/citation_verification_report.json (Primary EXT-01 + Independent EXT-06)"
+      - "research/manuscript/claim_evidence_audit.json"
+      - "research/manuscript/replication_package/"
+    validation_procedure: "Run Primary citation verifier (EXT-01 verify_citations.py) AND Independent Verifier (EXT-06 verify_papers.py + cx_verify.py); run EXT-03 claim-verify + EXT-10 validate_claim_evidence.py against frozen stats_report.json & evidence-table-merged.md; run secret scan confirming zero hardcoded credentials (incl. BL-07) and zero >100 MB raw binaries; verify AI disclosure & honest negative-result reporting."
+    pass_criteria:
+      - "Zero unverified, mismatched, or retracted citations across both Primary and Independent verifiers"
+      - "100% of numeric claims trace deterministically to frozen RBL-4 artifacts or audited Evidence Table"
+      - "Solo-researcher limitation, AI usage disclosure, and any negative/exploratory results reported honestly"
+      - "Secrets scan CLEAN (0 hardcoded API keys/passwords; 0 unintended third-party keys in publish diff)"
+    fail_criteria:
+      - "Any fabricated or unverified citation or numeric discrepancy vs frozen stats_report.json"
+      - "Missing AI disclosure or suppressed negative results"
+      - "Any hardcoded secret or unauthorized external push"
+    responsible_reviewer: "integrity-auditor + Human Researcher"
+    failure_handling: "Block submission and git push; repair every flagged citation/claim/secret and re-run verification before human sign-off."
+    required_approval: "MANDATORY Human Researcher Approval before submission or GitHub push"
+    max_retries: 2

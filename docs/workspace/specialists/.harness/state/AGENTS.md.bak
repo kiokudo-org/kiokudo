@@ -1,0 +1,42 @@
+# Museum Platform — Agent & Project Router
+
+Đọc tệp này trước mỗi phiên làm việc để tránh nạp dư ngữ cảnh (16.609 dòng OpenAlex, 7,3 GB ảnh, 26 repo tham chiếu ngoài).
+
+## 1. Thứ tự đọc nhanh khi mở phiên mới (Progressive Disclosure)
+
+1. `task_plan.md` — mục tiêu, pha hiện tại, bước tiếp theo duy nhất và cổng chặn.
+2. `progress.md` — thống kê tiến độ thực tế trên cả 3 mảng (Sản phẩm, Dữ liệu di sản, SLR RBL-1..5).
+3. `findings.md` — kết quả kiểm toán đã xác minh, mâu thuẫn kỹ thuật cần tránh lặp lại, quyết định đã chốt.
+4. Chỉ mở tài liệu chuyên sâu khi nhiệm vụ đụng tới đúng mảng đó:
+   - Chuẩn quy trình nghiên cứu: `specialists/week7_full_content.md` (RBL-1: dòng 1937–2480; RBL-2: dòng 1–454; RBL-3: dòng 454+).
+   - Thử nghiệm lọc OpenAlex cũ (tham chiếu lỗi): `research/week6-v1-2026-12-04/README.md` & `quality-audit/quality-review.md`.
+   - Danh mục 101 bài & 59 ghi chú lịch sử: `research/week6-paper1/paper1-decisions.local.csv` và `research/slr-history/`.
+   - Nghiệm thu ứng dụng & `heritage_corpus`: `research/PHASE1-2026-11-22.md` và `research/RESEARCH_PROGRESS.md`.
+
+## 2. Bản đồ thư mục gốc
+
+| Thư mục / Tệp | Vai trò | Quy tắc truy cập |
+|---|---|---|
+| `AGENTS.md`, `task_plan.md`, `findings.md`, `progress.md` | Bộ điều phối ngữ cảnh, kế hoạch, phát hiện và tiến độ | Luôn giữ cập nhật khi chuyển pha hoặc chốt quyết định |
+| `backend/` | Spring Boot 3.4.3 + PostgreSQL 15/pgvector (repo Git riêng, `master`) | Không trộn lẫn với bản cũ ở `archive/cultural-museum-legacy/` |
+| `frontend/` | Next.js 16 đa ngôn ngữ (repo Git riêng, `origin/main`) | Không commit `desktop.ini` hoặc tệp lớn |
+| `scraper/` | Dataset Wikipedia 6.254 bản ghi + 7,33 GB ảnh + engine `heritage_corpus/` V2 | **CHỈ ĐỌC** với `crawled_artifacts_production.csv` (SHA-256 bất biến) |
+| `research/` | Không gian nghiên cứu chính (xem `research/README.md`) | Không ghi đè snapshot trong `research/slr-history/` |
+| `archive/` | Bản lưu lịch sử (`cultural-museum-legacy/`, `root-images-legacy/`) | Chỉ đọc, không phát triển mới |
+| `harnesses/` | 14 repo harness & research-template clone tham khảo | Thư viện tham khảo, không quét toàn bộ mỗi phiên |
+| `specialists/` | 12 repo công cụ nghiên cứu + tài liệu Week6–7 (trùng `D:\reseach\specialists`) | Chỉ đọc đúng skill/recipe cần dùng |
+
+## 3. Quy tắc bất di bất dịch (Research & Data Integrity)
+
+- **Chế độ nghiên cứu cá nhân (Solo researcher):** Áp dụng chuẩn kỷ luật RBL-1..5; ghi rõ `independent_human_review = NOT_MET (solo researcher)` nếu chưa có người thứ hai. **Tuyệt đối không coi AI rerun là kiểm chéo độc lập của con người.**
+- **Phân tách rõ 4 ranh giới:** (1) Đề xuất AI vs xác nhận của con người; (2) Dữ liệu thăm dò (101 bài tháng 11 / 16.609 dòng OpenAlex 04/12) vs corpus formal sau khi khóa protocol; (3) Phương án từng cân nhắc (GraphRAG/KG) vs quyết định hiện hành (Text-first evidence-grounded museum RAG); (4) Kế hoạch trên giấy vs công việc đã chạy và kiểm chứng.
+- **Không chạy screening toàn bộ hay gọi API hàng loạt khi chưa qua pilot & xác nhận của người dùng.**
+- **Không sửa/ghi đè dữ liệu gốc bất biến:** `scraper/crawled_artifacts_production.csv`, `research/slr-history/**`, `research/week6-v1-2026-12-04/raw-pages/**`.
+- **Với CSV/corpus lớn:** Luôn kiểm toán 100% bản ghi bằng script chỉ-đọc (đếm dòng, phân bố, thiếu dữ liệu, trùng lặp, recall) thay vì suy diễn từ mẫu nhỏ.
+
+## 4. Lệnh kiểm thử đã xác minh (không sửa dữ liệu)
+
+- `heritage_corpus` internal tests (28 ca): `$env:PYTHONPATH=(Resolve-Path scraper).Path; python -B -X utf8 -c "from heritage_corpus.run_all_tests import TESTS; [c['func']() for c in TESTS]; print(len(TESTS), 'passed')"`
+- `scraper` unit tests (17 ca): `python -B -X utf8 -m unittest discover -s scraper/tests`
+- Frontend TypeScript check: `cd frontend; node node_modules/typescript/bin/tsc --noEmit --incremental false`
+- Backend test (cần PostgreSQL 15/pgvector theo `research/PHASE1-2026-11-22.md`): `cd backend; .\mvnw.cmd -B test`

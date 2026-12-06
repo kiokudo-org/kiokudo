@@ -1,0 +1,58 @@
+{
+  "context": {
+    "fileName": ["AGENTS.md", "GEMINI.md"]
+  },
+  "mcpServers": {
+    "filesystem": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "."],
+      "timeout": 30000,
+      "trust": false
+    },
+    "git": {
+      "command": "uvx",
+      "args": ["mcp-server-git", "--repository", "."],
+      "timeout": 15000,
+      "trust": false
+    },
+    "memory": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-memory"],
+      "timeout": 10000,
+      "trust": false
+    },
+    "fetch": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-fetch"],
+      "timeout": 30000,
+      "trust": false
+    },
+    "playwright": {
+      "command": "npx",
+      "args": ["-y", "@playwright/mcp"],
+      "timeout": 60000,
+      "trust": false
+    },
+    "sequential-thinking": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-sequentialthinking"],
+      "timeout": 30000,
+      "trust": false
+    },
+    "github": {
+      "httpUrl": "https://api.githubcopilot.com/mcp/",
+      "timeout": 30000,
+      "trust": false
+    },
+    "deepwiki": {
+      "httpUrl": "https://mcp.deepwiki.com/mcp",
+      "timeout": 30000,
+      "trust": false
+    },
+    "context7": {
+      "httpUrl": "https://mcp.context7.com/mcp",
+      "timeout": 30000,
+      "trust": false
+    }
+  }
+}

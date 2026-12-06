@@ -1,0 +1,383 @@
+schema_version: '1.0'
+registry_type: artifacts
+last_verified: '2026-12-06'
+artifacts:
+- id: ART-WEEK7-RBL
+  name: Official Week 6-7 RBL-0..5 Methodology Specification
+  description: Authoritative Rank-1 markdown export of Week 7 RBL-0..5b rules, quality gates, and statistical guidelines (2,480
+    lines).
+  source_repo: D:\reseach\specialists
+  source_commit: sha256:b19d50facd27
+  path: D:\reseach\specialists\week7_full_content.md
+  sha256: b19d50facd2759a6a8a334a23db137190e94bfc445a048bd7edd01ca767b0d3e
+  authority_rank: 1
+  immutable: true
+  activation_conditions: Read targeted line slices per stage (RBL-1 L1937-2480; RBL-2 L1-454; RBL-3 L454-842; §13 L1842-1905).
+  dependencies:
+  - None
+  input_contract: Line-range query
+  output_contract: Official methodology requirement
+  permissions: read_only_immutable
+  research_stage:
+  - all_stages
+  estimated_context_cost: medium
+  validation_rules:
+  - SHA-256 unchanged at canonical D:\reseach\specialists\week7_full_content.md
+  fallback: ART-WEEK7-HTML / ART-WEEK6-HTML
+  status: verified_active
+- id: ART-WEEK6-HTML
+  name: Official Week 6 Interactive RBL Specification
+  description: Authoritative Rank-1 Week 6 HTML course methodology document (1.22 MB).
+  source_repo: D:\reseach\specialists
+  source_commit: sha256:45d78bea1640
+  path: D:\reseach\specialists\week6_full.html
+  sha256: 45d78bea164061748902b8ef905d66bee68c11ea47f098e9b2065539f9661376
+  authority_rank: 1
+  immutable: true
+  activation_conditions: Consult only when cross-checking Week 6 interactive diagrams/details.
+  dependencies:
+  - None
+  input_contract: Targeted HTML text lookup
+  output_contract: Official Week 6 specification excerpt
+  permissions: read_only_immutable
+  research_stage:
+  - stage_01_protocol_validation
+  - stage_02_literature_search
+  - stage_10_prisma
+  estimated_context_cost: high
+  validation_rules:
+  - SHA-256 unchanged; never load raw 1.22 MB HTML into prompt
+  fallback: ART-WEEK7-RBL
+  status: verified_active
+- id: ART-WEEK7-HTML
+  name: Official Week 7 Interactive RBL Specification
+  description: Authoritative Rank-1 Week 7 HTML source corresponding to week7_full_content.md (578 KB).
+  source_repo: D:\reseach\specialists
+  source_commit: sha256:686cf23b33f9
+  path: D:\reseach\specialists\week7_full.html
+  sha256: 686cf23b33f9908bf10c7bb306e5a3813b2221063f72b638fb358cdbc37167a7
+  authority_rank: 1
+  immutable: true
+  activation_conditions: Consult only when verifying formatting/tables not preserved in week7_full_content.md.
+  dependencies:
+  - None
+  input_contract: Targeted HTML lookup
+  output_contract: Official Week 7 HTML excerpt
+  permissions: read_only_immutable
+  research_stage:
+  - all_stages
+  estimated_context_cost: high
+  validation_rules:
+  - SHA-256 unchanged; never load raw 578 KB HTML into prompt
+  fallback: ART-WEEK7-RBL
+  status: verified_active
+- id: ART-AGENTS-ROOT
+  name: Workspace Tier-0 Router & Integrity Rules
+  description: Lean Tier-0 workspace entrypoint containing directory router, solo-researcher boundaries, and verified test
+    commands.
+  source_repo: PRJ-LOCAL
+  source_commit: phase0-2026-12-06
+  path: D:\reseach\museum-platform\AGENTS.md
+  authority_rank: 5
+  immutable: false
+  activation_conditions: Loaded automatically at Tier 0 on every session start.
+  dependencies:
+  - None
+  input_contract: Session boot
+  output_contract: Tier 0 navigation & hard integrity constraints
+  permissions: orchestrator_core_edit_only_after_mig02_approval
+  research_stage:
+  - all_stages
+  estimated_context_cost: low
+  validation_rules:
+  - Keep <= 120 lines
+  - Preserve all 4 verified test commands and 3 integrity rules
+  fallback: research/harness-audit/INDEX.md
+  status: verified_active
+- id: ART-TASK-PLAN
+  name: Human-Readable Project Roadmap & Decision Ledger
+  description: Active Phase 0-5 project plan and verified human decisions DEC-01..DEC-06.
+  source_repo: PRJ-LOCAL
+  source_commit: phase0-2026-12-06
+  path: D:\reseach\museum-platform\task_plan.md
+  authority_rank: 3
+  immutable: false
+  activation_conditions: Read in Tier 1 on session boot and updated by orchestrator-core on phase transitions.
+  dependencies:
+  - Synchronized with current_state.json in Milestone C
+  input_contract: Stage progress & researcher decisions
+  output_contract: Human-readable phase checklist & DEC table
+  permissions: orchestrator_core_write
+  research_stage:
+  - all_stages
+  estimated_context_cost: low
+  validation_rules:
+  - Must never contradict current_state.json or slr_ledger.sqlite
+  fallback: execution/CURRENT_RESEARCH_STATE.json
+  status: verified_active
+- id: ART-FINDINGS
+  name: Audited Technical & SLR Findings (Phase 0)
+  description: Verified Phase 0 audit covering backend/frontend/scraper, 101 Nov candidates, 16,609 Dec OpenAlex rows, and
+    ISS-01..07.
+  source_repo: PRJ-LOCAL
+  source_commit: phase0-2026-12-06
+  path: D:\reseach\museum-platform\findings.md
+  authority_rank: 3
+  immutable: false
+  activation_conditions: Read in Tier 1 when auditing defects or planning SLR/corpus work.
+  dependencies:
+  - None
+  input_contract: Verified empirical defects and codebase observations
+  output_contract: Provenance-backed findings ledger
+  permissions: orchestrator_core_write
+  research_stage:
+  - all_stages
+  estimated_context_cost: low
+  validation_rules:
+  - Every factual metric must trace to a verified file or script audit
+  fallback: audit/WORKSPACE_AUDIT.md
+  status: verified_active
+- id: ART-PROGRESS
+  name: Workspace Progress Ledger & 5-Question Reboot Check
+  description: Tracks actual completion across Product, Heritage Corpus, and SLR RBL-1..5 plus session handoff log.
+  source_repo: PRJ-LOCAL
+  source_commit: phase0-2026-12-06
+  path: D:\reseach\museum-platform\progress.md
+  authority_rank: 3
+  immutable: false
+  activation_conditions: Read in Tier 1 on session boot; updated at end of each work unit.
+  dependencies:
+  - Synchronized with current_state.json in Milestone C
+  input_contract: Session activity & completion metrics
+  output_contract: Human-readable progress table & 5-Question Reboot Check
+  permissions: orchestrator_core_write
+  research_stage:
+  - all_stages
+  estimated_context_cost: low
+  validation_rules:
+  - Never claim completion without filesystem/test evidence
+  fallback: execution/CURRENT_RESEARCH_STATE.json
+  status: verified_active
+- id: ART-WIKI-CORPUS
+  name: Wikipedia BFS Production Heritage Dataset (6,254 records)
+  description: Immutable Wikipedia Vietnamese heritage artifact dataset (6,254 rows; 888 ID collisions vs backend/artifacts.csv).
+  source_repo: PRJ-LOCAL
+  source_commit: sha256:44416c559675
+  path: D:\reseach\museum-platform\scraper\crawled_artifacts_production.csv
+  sha256: 44416c559675be23fb0fce91e12f1fff542bccac553dc1a26e5875843e466c90
+  authority_rank: 4
+  immutable: true
+  activation_conditions: Read-only via deterministic audit scripts or Phase 4 verified-subset sampling.
+  dependencies:
+  - None
+  input_contract: Read-only CSV query by Python script
+  output_contract: Read-only artifact metadata rows
+  permissions: read_only_immutable
+  research_stage:
+  - rbl_04_experiments
+  - phase_05_product_integration
+  estimated_context_cost: high
+  validation_rules:
+  - SHA-256 MUST equal 44416c559675be23fb0fce91e12f1fff542bccac553dc1a26e5875843e466c90; never dump into prompt
+  fallback: None (immutable primary dataset)
+  status: verified_immutable
+- id: ART-HERITAGE-VNMH
+  name: Heritage Corpus Engine V2 Quality Report (5 VNMH pilot articles)
+  description: Validation metrics for the 5-article VNMH Schema V2 pilot (28 internal + 17 unittest passing).
+  source_repo: PRJ-LOCAL
+  source_commit: local-scraper-v2
+  path: D:\reseach\museum-platform\scraper\heritage_corpus\data\quality_report.json
+  authority_rank: 4
+  immutable: false
+  activation_conditions: Consult in Phase 4 when scaling VNMH crawling beyond 5 pilot articles.
+  dependencies:
+  - CAP-HERITAGE-CORPUS
+  input_contract: Heritage corpus pipeline run
+  output_contract: JSON quality metrics report
+  permissions: experiment_ml_engineer_write
+  research_stage:
+  - rbl_04_experiments
+  estimated_context_cost: low
+  validation_rules:
+  - 45/45 tests must pass whenever engine or data updates
+  fallback: scraper/heritage_corpus/run_all_tests.py
+  status: pilot_complete_45_tests_passing
+- id: ART-RECORD-01
+  name: Deep-Verified Heritage Record 1 (Trống đồng Ngọc Lũ I, v2.2)
+  description: First deep-verified museum artifact record (18 parent / 23 atomic claims, QUALITY_GATE_PASSED, awaiting human
+    review).
+  source_repo: PRJ-LOCAL
+  source_commit: record1-v2.2
+  path: D:\reseach\museum-platform\research\records\1.md
+  authority_rank: 4
+  immutable: false
+  activation_conditions: Consult in Phase 4 as template for verifying IDs 3, 4, 5, 6.
+  dependencies:
+  - MIG-05 offline export of RESEARCH QUALITY GATE v1.0.gdoc
+  input_contract: Artifact ID + multi-source primary evidence
+  output_contract: Verified atomic-claim heritage record
+  permissions: read_write_research_records
+  research_stage:
+  - rbl_04_experiments
+  estimated_context_cost: low
+  validation_rules:
+  - Retain PENDING_HUMAN_REVIEW until researcher signs off
+  fallback: research/RESEARCH_PROGRESS.md
+  status: pending_human_review
+- id: ART-NOV-DECISIONS
+  name: Nov 2026 Exploratory 101-Paper Decisions Catalog
+  description: Exploratory catalog of 101 Nov web-discovery candidates (101/101 formal_inclusion=PENDING; 55/55 local links
+    verified).
+  source_repo: PRJ-LOCAL
+  source_commit: phase0-links-fixed
+  path: D:\reseach\museum-platform\research\week6-paper1\paper1-decisions.local.csv
+  authority_rank: 4
+  immutable: false
+  activation_conditions: Read in Stage 1 (seed recall benchmark) and Stage 7 (reconciling valid 59 reading notes).
+  dependencies:
+  - research/slr-history/reading-notes/
+  input_contract: Deterministic CSV lookup by paper ID/DOI
+  output_contract: Exploratory metadata & local note path
+  permissions: read_only_reference_until_stage_07_reconciliation
+  research_stage:
+  - stage_01_protocol_validation
+  - stage_07_fulltext_v2
+  estimated_context_cost: low
+  validation_rules:
+  - Never treat exploratory AI labels as formal V1/V2 decisions
+  fallback: research/slr-history/week6-paper1-closeout-2026-11-22.zip
+  status: exploratory_pending_formal_reconciliation
+- id: ART-SLR-CLOSEOUT-ZIP
+  name: Nov 22 Week 6 Draft Closeout Archive (14-paper draft table, empty PRISMA)
+  description: Immutable historical zip snapshot containing the 7-column 14-paper draft evidence table and blank PRISMA template.
+  source_repo: PRJ-LOCAL
+  source_commit: snapshot-2026-11-22
+  path: D:\reseach\museum-platform\research\slr-history\week6-paper1-closeout-2026-11-22.zip
+  authority_rank: 4
+  immutable: true
+  activation_conditions: Read-only reference for Stage 1 seed recall (14 core papers) and Stage 9 gap comparison.
+  dependencies:
+  - Python zipfile stdlib
+  input_contract: Read-only zip member inspection
+  output_contract: Historical draft reference
+  permissions: read_only_immutable
+  research_stage:
+  - stage_01_protocol_validation
+  - stage_09_evidence_extraction
+  estimated_context_cost: low
+  validation_rules:
+  - Never overwrite or modify research/slr-history/**
+  fallback: research/week6-paper1/phieu-doc-01..04.md
+  status: immutable_historical_snapshot
+  sha256: 54d63bb8a7a8fefdd22c3470f5fe2f5d312da4274e2a26af070fc54999a4c562
+- id: ART-DEC-SCOPE
+  name: Draft Scope & Review Plan (v0.2 — Pilot Confirmed, Protocol Unlocked)
+  description: Draft Nov 21 scope defining text-first Vietnamese museum RAG focus, draft IC/EC, and open protocol decisions.
+  source_repo: PRJ-LOCAL
+  source_commit: draft-2026-11-21
+  path: D:\reseach\museum-platform\research\week6-v1-2026-12-04\scope-and-review-plan.md
+  authority_rank: 3
+  immutable: false
+  activation_conditions: Input to Stage 1 Protocol v1.0 drafting (WF-SLR-01-PROTOCOL).
+  dependencies:
+  - None
+  input_contract: Read in Tier 1/2 during Stage 1
+  output_contract: Draft IC/EC and scope baseline for Protocol v1.0
+  permissions: read_only_archival_draft
+  research_stage:
+  - stage_01_protocol_validation
+  estimated_context_cost: low
+  validation_rules:
+  - Do not treat as locked Protocol v1.0
+  fallback: task_plan.md DEC-01..DEC-05
+  status: draft_unlocked
+- id: ART-DEC-OPENALEX-CSV
+  name: Dec 04 OpenAlex Full-Text Exploratory Corpus (16,609 records — Failed Pilot)
+  description: Immutable archival CSV from Dec 04 full-text ?search= OpenAlex export (77% noise in OA-domain; missed 6/14
+    core seeds).
+  source_repo: PRJ-LOCAL
+  source_commit: sha256:0da937b32c10
+  path: D:\reseach\museum-platform\research\week6-v1-2026-12-04\pilot-openalex\01_all_records.csv
+  sha256: 0da937b32c106ba6579ac6f5e8e582fe5f55c9c415c75cf7fe65686e8a7be5a1
+  authority_rank: 4
+  immutable: true
+  activation_conditions: Read-only negative provenance & comparison baseline against Protocol v1.0 Title/Abstract corpus.
+  dependencies:
+  - None
+  input_contract: Read-only script audit
+  output_contract: Negative baseline comparison metrics
+  permissions: read_only_immutable
+  research_stage:
+  - stage_01_protocol_validation
+  - stage_04_screening_pilot
+  estimated_context_cost: high
+  validation_rules:
+  - SHA-256 MUST equal 0da937b32c106ba6579ac6f5e8e582fe5f55c9c415c75cf7fe65686e8a7be5a1; never load full CSV into prompt
+  fallback: findings.md §2B audit summary
+  status: immutable_negative_provenance
+- id: ART-DEC-AUDIT-27
+  name: Dec 04 Pilot Quality Audit Report (pilot_failed, full_run_recommended=false)
+  description: Immutable quality audit documenting qwen3.5:4b ALCE false exclusion and pilot failure.
+  source_repo: PRJ-LOCAL
+  source_commit: audit-2026-12-04
+  path: D:\reseach\museum-platform\research\week6-v1-2026-12-04\quality-audit\quality-review.md
+  authority_rank: 4
+  immutable: true
+  activation_conditions: Consult in Stage 4 to avoid repeating ALCE out-of-domain false exclusion and tuning/eval leakage.
+  dependencies:
+  - None
+  input_contract: Read in Tier 2 during Stage 4 pilot design
+  output_contract: Failure-mode checklist for new stratified pilot
+  permissions: read_only_immutable
+  research_stage:
+  - stage_04_screening_pilot
+  estimated_context_cost: low
+  validation_rules:
+  - Preserve unmodified as negative pilot provenance
+  fallback: findings.md §2B
+  status: immutable_negative_provenance
+- id: ART-PHASE1-APP
+  name: Phase 1 Application & Heritage Corpus Acceptance Record
+  description: Verification record for backend/frontend/PostgreSQL 15/pgvector and heritage_corpus V2 test passes.
+  source_repo: PRJ-LOCAL
+  source_commit: phase1-2026-11-22
+  path: D:\reseach\museum-platform\research\PHASE1-2026-11-22.md
+  authority_rank: 4
+  immutable: false
+  activation_conditions: Consult in Phase 4-5 before backend/frontend/corpus modifications.
+  dependencies:
+  - None
+  input_contract: Read in Tier 2 during Phase 4-5 engineering
+  output_contract: Verified build/test/DB baseline
+  permissions: read_only_reference
+  research_stage:
+  - rbl_04_experiments
+  - phase_05_product_integration
+  estimated_context_cost: low
+  validation_rules:
+  - Cross-check against live test commands in AGENTS.md §4
+  fallback: findings.md §1
+  status: verified_active
+- id: ART-SLR-V1-PROTOCOL
+  name: Formal Protocol v1.0 (To Be Created in Milestone E / Phase 1)
+  description: Target locked RBL-1 protocol specifying Title/Abstract search strings across >=3 open sources, 2-stream IC/EC,
+    and Dec 2026 cutoff.
+  source_repo: PRJ-LOCAL
+  source_commit: pending-milestone-e
+  path: D:\reseach\museum-platform\research\slr-v1\protocol\review-protocol.md
+  authority_rank: 2
+  immutable: false
+  activation_conditions: Created in Milestone E (Stage 1); becomes Rank-2 immutable lock once human signs QG-01.
+  dependencies:
+  - Milestone C approval (APP-01)
+  - APP-03 scholarly DB selection
+  input_contract: ART-WEEK7-RBL + ART-DEC-SCOPE + dry-run calibration_report.json
+  output_contract: Locked Protocol v1.0 + protocol_sha256
+  permissions: slr_methodologist_draft_human_lock
+  research_stage:
+  - stage_01_protocol_validation
+  estimated_context_cost: low
+  validation_rules:
+  - Must pass QG-01 and record protocol_sha256 before Stage 2 starts
+  fallback: None (mandatory Stage 1 deliverable)
+  status: draft_unlocked_awaiting_qg01_human_lock

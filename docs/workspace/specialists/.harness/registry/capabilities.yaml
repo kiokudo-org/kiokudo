@@ -1,0 +1,398 @@
+schema_version: '1.0'
+registry_type: capabilities
+last_verified: '2026-12-06'
+matrix_reconciliation:
+  matrix_source: audit/HARNESS_CAPABILITY_MATRIX.csv
+  total_matrix_capabilities: 43
+  active_synthesized_capabilities: 15
+  matrix_ids_mapped_to_active: 23
+  matrix_ids_non_active: 20
+capabilities:
+- id: CAP-SEARCH-TA
+  name: Title/Abstract Multi-Source Scholarly Search Adapter
+  description: 'Queries 4 approved formal scholarly sources (OpenAlex filter=title_and_abstract.search, ACL Anthology BibTeX,
+    Crossref API, Semantic Scholar API via S2_API_KEY) plus arXiv ti:/abs: watchlist for 2016-01-01..2026-12 cutoff with verbatim
+    query logging and SHA-256 raw storage.'
+  source_repo: EXT-02
+  source_commit: 792c9714ec11
+  matrix_capability_ids:
+  - CAP-SEARCH-MULTI
+  - CAP-PRJ-OPENALEX
+  implementation_mode: ADAPTER
+  activation_conditions: Stage 1 dry-run seed recall calibration; Stage 2 formal export after QG-01 human lock.
+  dependencies:
+  - Python 3.9+ stdlib
+  input_contract: search-strings.md (JSON/YAML spec) + source list + date cutoff
+  output_contract: Immutable raw exports + search_runs SQLite rows + SHA-256 digests
+  permissions: network_readonly_public_apis + write_slr_v1_raw
+  research_stage:
+  - stage_01_protocol_validation
+  - stage_02_literature_search
+  estimated_context_cost: low
+  validation_rules:
+  - Enforce Title/Abstract filter (block OpenAlex ?search=)
+  - Log exact URL/query/date/hit_count
+  - Hash raw files SHA-256
+  fallback: Manual CSV/BibTeX export from scholarly web interfaces ingested via dedup_merge_adapter.py
+- id: CAP-SLR-DEDUP
+  name: Multi-Format 13-Column Deduplication & DOI-Conflict Guard
+  description: Combines EXT-01 dedupe_records.py (RIS/CSV/BibTeX) with local CONFLICTING_DOI guard to output RBL-1 compliant
+    13-column 01_all_records.csv.
+  source_repo: EXT-01
+  source_commit: 28c716696112
+  matrix_capability_ids:
+  - CAP-SLR-DEDUP
+  - CAP-PRJ-MERGE
+  implementation_mode: ADAPTER
+  activation_conditions: Stage 3 Corpus Management and Stage 8 Snowballing ingestion.
+  dependencies:
+  - Python 3.9+ stdlib
+  input_contract: Raw .csv/.bib/.ris/.json exports from search_runs
+  output_contract: 01_all_records.csv (13 standard RBL-1 cols) + dedup_summary.json + conflict_report.csv
+  permissions: read_raw + write_slr_v1_corpus
+  research_stage:
+  - stage_03_corpus_management
+  - stage_08_snowballing
+  estimated_context_cost: low
+  validation_rules:
+  - All 13 RBL-1 cols present
+  - Stable unique record_id
+  - Blank abstract <50%/source
+  - Raw - EC-D == Unique
+  fallback: pandas.drop_duplicates on normalized DOI + title+year
+- id: CAP-SCREEN-V1
+  name: Stratified Pilot & V1 Screening Pipeline (ISS-02 & ISS-04 Fixed)
+  description: Atomic checkpointed screening workflow with 2-stream IC-P/IC-I prompt, missing_abstract->UNSURE invariant,
+    verbatim quote check, and 20% ALL-V1 (INCLUDE+EXCLUDE) crosscheck sampler.
+  source_repo: PRJ-LOCAL
+  source_commit: local-week6-v1-upgraded
+  matrix_capability_ids:
+  - CAP-PRJ-SCREEN
+  - CAP-SCREEN-AL
+  implementation_mode: ADAPTER
+  activation_conditions: Stage 4 Pilot (mandatory before Stage 5) and Stage 5-6 Screening/Crosscheck.
+  dependencies:
+  - Python 3.9+ stdlib
+  - sqlite3
+  - optional asreview if approved
+  input_contract: 01_all_records.csv + locked ie_criteria.md (with protocol_sha256)
+  output_contract: pilot_metrics.json, 02_after_screening_v1.csv, crosscheck_v1.csv, slr_ledger.sqlite
+  permissions: write_ai_staging_only (human_decision requires human input)
+  research_stage:
+  - stage_04_screening_pilot
+  - stage_05_screening_v1
+  - stage_06_crosschecking
+  estimated_context_cost: medium
+  validation_rules:
+  - 100% verbatim quotes
+  - 0 auto-excluded missing-abstract records
+  - Held-out eval != tuning sample
+  - 20% sample includes INCLUDE+EXCLUDE
+  fallback: Manual spreadsheet/Rayyan V1 screening imported into slr_ledger.sqlite
+- id: CAP-OA-RETRIEVE
+  name: Legal Open-Access Full-Text PDF Retrieval & Text Extraction
+  description: Fetches legal OA full texts via Unpaywall/arXiv/PMC/OpenAlex OA URLs with %PDF- magic-byte validation and local
+    pymupdf text/page extraction.
+  source_repo: EXT-02
+  source_commit: 792c9714ec11
+  matrix_capability_ids:
+  - CAP-OA-RESOLVE
+  implementation_mode: ADAPTER
+  activation_conditions: Stage 7 Full-text Retrieval for V1 INCLUDE + UNSURE records.
+  dependencies:
+  - Python 3.9+ stdlib
+  - pymupdf (installed)
+  input_contract: V1 INCLUDE/UNSURE records with DOI/arXiv/URL
+  output_contract: research/slr-v1/papers/Author_Year_Keyword.pdf + retrieval_log.csv
+  permissions: network_readonly_legal_oa + write_slr_v1_papers
+  research_stage:
+  - stage_07_fulltext_v2
+  - stage_09_evidence_extraction
+  estimated_context_cost: low
+  validation_rules:
+  - Verify %PDF- header
+  - Log every attempt before assigning EC-A
+  - Legal sources only
+  fallback: Manual publisher/institutional/author-request retrieval + pypdf fallback
+- id: CAP-CIT-VERIFY-PRIM
+  name: Primary Multi-Registry Citation Verification
+  description: Deterministic verification of BibTeX entries and DOIs against Crossref, DataCite, OpenAlex, arXiv, and Retraction
+    Watch.
+  source_repo: EXT-01
+  source_commit: 28c716696112
+  matrix_capability_ids:
+  - CAP-CIT-VERIFY-PRIM
+  - CAP-CIT-VERIFY-LRA
+  implementation_mode: SELECTIVE_USE
+  activation_conditions: Stage 9 Evidence Extraction, Stage 11 RQ Validation, and RBL-5 Manuscript Pre-Submission.
+  dependencies:
+  - Python 3.9+ stdlib
+  input_contract: .bib file or --doi list
+  output_contract: citation_verification_report.json + exit code 0/1/2
+  permissions: network_readonly_public_apis
+  research_stage:
+  - stage_09_evidence_extraction
+  - stage_11_rq_validation
+  - rbl_05_manuscript
+  estimated_context_cost: low
+  validation_rules:
+  - Exit 0 required; zero unresolved DOIs or retracted references
+  fallback: EXT-02 recipes/03-verify-citations/verify_citations.py (positional text file arg)
+- id: CAP-CIT-VERIFY-IND
+  name: Independent Paper-Existence & Fail-Closed Field Crosschecker
+  description: Second independent verifier pipeline (EXT-06 verify_papers.py 3-layer arXiv/Crossref/S2 + cx_verify.py fail-closed
+    MATCH/MINOR/ESCALATE gate).
+  source_repo: EXT-06
+  source_commit: ae2e4ae49d12
+  matrix_capability_ids:
+  - CAP-CIT-VERIFY-ARIS
+  - CAP-CIT-CROSSCHECK
+  implementation_mode: VERIFIER
+  activation_conditions: Independent verification in Stage 8 Snowballing, Stage 9 Evidence Table, and RBL-5 Manuscript.
+  dependencies:
+  - Python 3.9+ stdlib
+  input_contract: papers.json or cx_A/B/C JSON triad
+  output_contract: verified.json / fail-closed ESCALATE verdict JSON
+  permissions: network_readonly_public_apis (all 12 ARIS MCP bridges BLOCKED)
+  research_stage:
+  - stage_08_snowballing
+  - stage_09_evidence_extraction
+  - rbl_05_manuscript
+  estimated_context_cost: low
+  validation_rules:
+  - Escalate any discrepancy to publisher primary record
+  fallback: EXT-10 skills/citation-management/scripts/validate_citations.py
+- id: CAP-PRISMA-DET
+  name: Deterministic Search-Log-Checked PRISMA 2020 Flow Generator
+  description: Computes exact PRISMA counts from slr_ledger.sqlite and verifies arithmetic + mandatory search_log provenance
+    via EXT-01 prisma_flow.py.
+  source_repo: EXT-01
+  source_commit: 28c716696112
+  matrix_capability_ids:
+  - CAP-SLR-PRISMA
+  implementation_mode: ADAPTER
+  activation_conditions: Stage 10 PRISMA Reconciliation.
+  dependencies:
+  - Python 3.9+ stdlib
+  - sqlite3
+  input_contract: slr_ledger.sqlite -> prisma_counts.json
+  output_contract: Mermaid/DOT PRISMA diagram + prisma-team.md + search-strategy.md
+  permissions: read_sqlite + write_slr_v1_synthesis
+  research_stage:
+  - stage_10_prisma
+  estimated_context_cost: low
+  validation_rules:
+  - prisma_flow.py exits 0 WITHOUT --allow-unlogged
+  - Final count == evidence-table rows
+  fallback: Manual audited PRISMA markdown template from week7_full_content.md#L2350
+- id: CAP-RQ-FALSIFY
+  name: Falsifier-First RQ Validation & Epistemic Rigor Suite
+  description: Applies EXT-03 reality-gate/astar-novelty/claim-verify + EXT-01 ara-rigor-reviewer over audited Evidence Table
+    (after P1-P5 pass).
+  source_repo: EXT-03
+  source_commit: 7be432270686
+  matrix_capability_ids:
+  - CAP-RQ-FALSIFY
+  - CAP-RIGOR-REVIEW
+  implementation_mode: SELECTIVE_USE
+  activation_conditions: Stage 11 RQ Validation and Stage 12 Proposal Pre-Freeze.
+  dependencies:
+  - None (Antigravity native Markdown skills)
+  input_contract: evidence-table-merged.md + 2-3 recent strong papers + draft RQ/PICO
+  output_contract: rq-validation.md + level2_report.json
+  permissions: read_only_audit + write_validation_reports
+  research_stage:
+  - stage_11_rq_validation
+  - stage_12_experiment_design
+  estimated_context_cost: medium
+  validation_rules:
+  - Must pass RBL-2 P1-P5 first
+  - Cite verbatim limitation quotes + page refs
+  fallback: EXT-10 scholar-evaluation skill
+- id: CAP-ART-VALIDATE
+  name: Deterministic Research Artifact-Set Validator
+  description: Pure-Python stdlib validator (EXT-03 validate_artifact_set.py; 4/4 bundled unit tests passing on Python 3.13)
+    checking artifact presence, cross-references, and gate strictness.
+  source_repo: EXT-03
+  source_commit: 7be432270686
+  matrix_capability_ids:
+  - CAP-ART-VALIDATE
+  implementation_mode: SELECTIVE_USE
+  activation_conditions: Quality-gate artifact verification across all stages.
+  dependencies:
+  - Python 3.9+ stdlib
+  input_contract: Target research artifact directory path + optional --strict-gates
+  output_contract: Pass/fail validation report + exit code 0/1
+  permissions: read_only_filesystem
+  research_stage:
+  - all_stages
+  estimated_context_cost: low
+  validation_rules:
+  - Exit 0 required before advancing stage gate
+  fallback: Custom Milestone C verify_gate_runner.py file-existence assertions
+- id: CAP-EXP-STATS
+  name: RBL-3/4 Experimental Design, Power & Non-Parametric Statistics
+  description: Guides randomization, blocking, sample-size power, paired Wilcoxon/McNemar tests, effect sizes (rank-biserial
+    r, Cliff's delta), and INVALID tracking.
+  source_repo: EXT-01
+  source_commit: 28c716696112
+  matrix_capability_ids:
+  - CAP-EXP-DESIGN
+  implementation_mode: SELECTIVE_USE
+  activation_conditions: Stage 12 Proposal Design and Phase 5 RBL-4 Statistical Analysis.
+  dependencies:
+  - Markdown skills
+  - optional scipy/numpy when approved for RBL-4
+  input_contract: Locked RQ + PICO + pilot/experiment raw run logs
+  output_contract: proposal.md §5-§6 + stats_report.json (with assumption checks)
+  permissions: read_experiment_logs + write_stats_report
+  research_stage:
+  - stage_12_experiment_design
+  - rbl_04_experiments
+  estimated_context_cost: medium
+  validation_rules:
+  - Check test assumptions before p-values
+  - Report p-value + effect size + INVALID rate
+  fallback: Week 7 RBL-0/RBL-3 statistical lookup tables (week7_full_content.md#L1857-L1895)
+- id: CAP-CTX-HYGIENE
+  name: 4-Tier Context Engineering & Prompt-Injection Defense
+  description: Enforces Tier 0-3 progressive disclosure, context compaction, SHA-256 cache invalidation, and external-document
+    instruction-surface isolation via 6 curated EXT-05 skills.
+  source_repo: EXT-05
+  source_commit: 9f062cad10b9
+  matrix_capability_ids:
+  - CAP-CTX-ENGINE
+  implementation_mode: SELECTIVE_USE
+  activation_conditions: Cross-cutting across all sessions and harness updates.
+  dependencies:
+  - None (Markdown skills)
+  input_contract: Active stage + task context request
+  output_contract: Bounded context manifest + compaction summary
+  permissions: read_only_guidance
+  research_stage:
+  - all_stages
+  estimated_context_cost: low
+  validation_rules:
+  - Root AGENTS.md <=120 lines
+  - Summaries never override primary evidence
+  fallback: Root AGENTS.md progressive disclosure table
+- id: CAP-STATE-HANDOFF
+  name: Hybrid Persistent Research State & Session Handoff
+  description: Maintains authoritative SQLite/JSON state synchronized with planning-with-files Markdown views (task_plan.md,
+    findings.md, progress.md; excludes Claude-only session-catchup.py).
+  source_repo: EXT-04
+  source_commit: 33994b7ba5cb
+  matrix_capability_ids:
+  - CAP-MEM-PLANFILES
+  implementation_mode: PORT
+  activation_conditions: Session start, milestone checkpoint, and session handoff.
+  dependencies:
+  - Python 3.9+ stdlib
+  - sqlite3
+  input_contract: State transition event + artifact paths + SHA-256 digests
+  output_contract: Atomically updated current_state.json, audit_log.jsonl, progress.md
+  permissions: exclusive_orchestrator_write
+  research_stage:
+  - all_stages
+  estimated_context_cost: low
+  validation_rules:
+  - Atomic temp+os.replace writes
+  - OS .run.lock on batch jobs
+  - PRAGMA integrity_check
+  fallback: Manual update of root task_plan.md / progress.md
+- id: CAP-SEC-SCAN
+  name: Read-Only Deterministic Skill/Tool Security Triage
+  description: Runs EXT-07 ASDF Stage-1 static regex & structural scanner over any candidate external Git repo root without
+    executing target code.
+  source_repo: EXT-07
+  source_commit: 5975c4ee37f0
+  matrix_capability_ids:
+  - CAP-SEC-SCAN
+  implementation_mode: VERIFIER
+  activation_conditions: Before adopting any new external repository, script, skill, or MCP.
+  dependencies:
+  - Python 3.9+
+  - PyYAML (already installed)
+  input_contract: Local Git repository root path (rejects subdirectories with exit 2)
+  output_contract: 4-band severity triage JSON
+  permissions: read_only_filesystem
+  research_stage:
+  - cross_cutting_security
+  estimated_context_cost: low
+  validation_rules:
+  - Never execute scanned target code
+  - Manual line review of all HIGH/MEDIUM hits
+  - Extend timeout >60s for >2,000-file repos
+  fallback: Manual static regex scan + LICENSE inspection
+- id: CAP-WRITING-PUB
+  name: Evidence-Anchored Academic Writing & Defense Slides
+  description: Drafts Paper 1 manuscript (EXT-01 ml-paper-writing + unslop-academic-writing + reproducibility-statement) and
+    defense slides (global ppt-master), verified by claim-evidence & citation checks.
+  source_repo: EXT-01
+  source_commit: 28c716696112
+  matrix_capability_ids:
+  - CAP-WRITING-CSW
+  - CAP-SLIDES-PRIM
+  - CAP-SLIDES-FALL
+  implementation_mode: SELECTIVE_USE
+  activation_conditions: RBL-3 Step 4 (Proposal slides) and RBL-5 (Paper 1 manuscript).
+  dependencies:
+  - Native Antigravity skills
+  - global ppt-master (EXT-27)
+  input_contract: Frozen RBL-4 experiment metrics + verified citations.bib + evidence-table-merged.md
+  output_contract: Paper 1 manuscript + .pptx/.pdf slides + reproducibility appendix
+  permissions: write_manuscript_only (verified by integrity-auditor)
+  research_stage:
+  - stage_12_experiment_design
+  - rbl_05_manuscript
+  estimated_context_cost: medium
+  validation_rules:
+  - 100% citation verification (Primary + Independent)
+  - Zero fabricated numbers
+  - AI usage disclosure included
+  fallback: EXT-10 standalone writing/validation scripts + EXT-28 slides_maker
+- id: CAP-HERITAGE-CORPUS
+  name: Provenance-Clean Vietnamese Heritage Corpus Engine V2
+  description: Local museum-platform VNMH scraping and Schema V2 validation engine (28 internal + 17 unittest verified).
+  source_repo: PRJ-LOCAL
+  source_commit: local-scraper-v2
+  matrix_capability_ids:
+  - CAP-PRJ-CORPUS
+  implementation_mode: DIRECT_USE
+  activation_conditions: Phase 4 Experiment Corpus Preparation (expanding beyond 5 VNMH pilot articles).
+  dependencies:
+  - Python 3.13 (already installed & tested)
+  input_contract: VNMH artifact URLs + verified Wikipedia subset IDs
+  output_contract: Schema V2 JSONL/SQLite heritage corpus + quality_report.json
+  permissions: read_only_immutable_csv + write_heritage_corpus_data
+  research_stage:
+  - rbl_04_experiments
+  estimated_context_cost: low
+  validation_rules:
+  - 45/45 tests pass
+  - crawled_artifacts_production.csv SHA-256 unchanged
+  fallback: Verified manual heritage records (research/records/1.md protocol)
+non_active_matrix_capabilities:
+  deferred:
+  - CAP-PDF-BENCH
+  - CAP-PQA-RAG
+  - CAP-OPENSPEC
+  reference:
+  - CAP-ARIS-GUARD
+  - CAP-PRISMA-REF
+  - CAP-PRISMA-RAH
+  - CAP-CAT-AAR
+  - CAP-CAT-AART
+  - CAP-AHK-GEN
+  - CAP-VAUB-HARN
+  - CAP-APES-CTRL
+  - CAP-TMPL-ML
+  - CAP-TMPL-REP
+  - CAP-TMPL-RP
+  - CAP-TMPL-SCI
+  - CAP-TMPL-CBS
+  rejected:
+  - CAP-STORM-SURVEY
+  - CAP-HENG-SWARM
+  - CAP-CMA-FORK
+  - CAP-EGEM-CTX

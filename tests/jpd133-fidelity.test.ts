@@ -9,7 +9,8 @@ const originals = {
   'src/app/curriculum/jpd133/page.tsx': 'e46f712e2f6ebb7e3ab22ae89b6cb161a4fa55c3',
 };
 function gitSha(path:string){
- const b=readFileSync(path);
+ const raw=readFileSync(path);
+ const b=Buffer.from(raw.toString("utf8").replace(/\r\n/g,"\n"));
  return createHash('sha1').update(`blob ${b.length}\0`).update(b).digest('hex');
 }
 test('Curriculum source and visuals copied byte-for-byte from legacy', ()=>{

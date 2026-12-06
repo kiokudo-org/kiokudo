@@ -1,0 +1,55 @@
+{
+  "name": "research-agent-skills",
+  "version": "1.2.0",
+  "description": "Install 280+ Kalaris Labs AI agent skills for academic writing, literature reviews, citation checking and scientific research across biology, chemistry, medicine, physics and ML.",
+  "keywords": [
+    "agent-skills",
+    "claude-code",
+    "codex",
+    "cursor",
+    "gemini-cli",
+    "research",
+    "academic-writing",
+    "scientific-research",
+    "research-paper",
+    "systematic-review",
+    "citation-verification",
+    "bioinformatics",
+    "cheminformatics",
+    "scientific-writing",
+    "literature-review",
+    "latex",
+    "ai-agents"
+  ],
+  "homepage": "https://docs.kalarislabs.com/research-agent-skills",
+  "bugs": "https://github.com/KalarisLabs/research-agent-skills/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/KalarisLabs/research-agent-skills.git",
+    "directory": "cli"
+  },
+  "license": "MIT",
+  "author": "Sayan Chowdhury (Kalaris Labs)",
+  "type": "module",
+  "bin": {
+    "research-agent-skills": "dist/bin.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18.17"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test test/cli.test.mjs test/commands.test.mjs test/fuzz.test.mjs test/mcp.test.mjs test/configure.test.mjs",
+    "prepublishOnly": "npm test",
+    "test:coverage": "npm run build && node --test --experimental-test-coverage --test-coverage-include=\"dist/**/*.js\" --test-coverage-lines=80 --test-coverage-branches=80 test/cli.test.mjs test/commands.test.mjs test/fuzz.test.mjs test/mcp.test.mjs test/configure.test.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "fast-check": "4.10.2",
+    "typescript": "^7.0.2"
+  }
+}

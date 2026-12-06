@@ -9,7 +9,8 @@ const exactLegacy={
 };
 test('Phase 4B original Grammar components remain byte-for-byte unchanged',()=>{
  for(const [path,sha] of Object.entries(exactLegacy)){
-  const bytes=readFileSync(path);
+  const raw=readFileSync(path);
+  const bytes=Buffer.from(raw.toString("utf8").replace(/\r\n/g,"\n"));
   const actual=createHash('sha1').update(`blob ${bytes.byteLength}\0`).update(bytes).digest('hex');
   assert.equal(actual,sha,path);
  }

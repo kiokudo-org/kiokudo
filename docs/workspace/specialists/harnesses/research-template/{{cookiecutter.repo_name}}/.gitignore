@@ -1,0 +1,88 @@
+# Local tool/runtime files
+bin/
+.env
+.venv/
+.conda/
+env/
+
+# Agent workspaces and ignore files
+.codex/
+.claude/
+.cursor/
+.codexignore
+.claudeignore
+.cursorignore
+
+# Exclude data from source control by default
+data/
+
+# Python bytecode and extension artifacts
+__pycache__/
+*.py[cod]
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+
+# i18n
+*.mo
+*.pot
+
+# Logs
+*.log
+
+# Docs build output
+docs/_build/
+
+# Build tools
+target/
+
+# Local databases
+*.db
+*.rdb
+
+# IDE/editor settings
+.idea/
+.vscode/
+.spyproject/
+.ipynb_checkpoints/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+
+# Type checker cache
+.mypy_cache/

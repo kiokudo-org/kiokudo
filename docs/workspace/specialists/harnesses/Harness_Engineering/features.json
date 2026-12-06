@@ -1,0 +1,60 @@
+{
+  "_comment": "Feature registry. Agents read this to find work. Never delete features — mark them passing.",
+  "_schema": {
+    "id": "string — feat-NNN",
+    "name": "string — short human name",
+    "status": "failing | in_progress | passing",
+    "priority": "integer — lower is higher priority",
+    "spec": "path to spec directory docs/features/<id>/",
+    "test_command": "shell command that exits 0 when feature is verified",
+    "owner_session": "(optional) ISO timestamp of the session that last touched this feature",
+    "depends_on": "(optional) array of feat-NNN IDs that must be passing before this feature can start"
+  },
+  "features": [
+    {
+      "id": "feat-001",
+      "name": "Harness initializer agent",
+      "status": "failing",
+      "priority": 1,
+      "spec": "docs/features/feat-001/",
+      "test_command": "bash tests/test_initializer.sh",
+      "owner_session": null
+    },
+    {
+      "id": "feat-002",
+      "name": "Session coding agent",
+      "status": "failing",
+      "priority": 2,
+      "spec": "docs/features/feat-002/",
+      "test_command": "bash tests/test_session_agent.sh",
+      "owner_session": null
+    },
+    {
+      "id": "feat-003",
+      "name": "Entropy / cleanup agent",
+      "status": "failing",
+      "priority": 3,
+      "spec": "docs/features/feat-003/",
+      "test_command": "bash tests/test_entropy_agent.sh",
+      "owner_session": null
+    },
+    {
+      "id": "feat-004",
+      "name": "PTY MCP server tool definitions",
+      "status": "failing",
+      "priority": 4,
+      "spec": "docs/features/feat-004/",
+      "test_command": "bash tests/test_pty_tools.sh",
+      "owner_session": null
+    },
+    {
+      "id": "feat-005",
+      "name": "CI structural layer tests",
+      "status": "failing",
+      "priority": 5,
+      "spec": "docs/features/feat-005/",
+      "test_command": "bash tests/test_layer_constraints.sh",
+      "owner_session": null
+    }
+  ]
+}

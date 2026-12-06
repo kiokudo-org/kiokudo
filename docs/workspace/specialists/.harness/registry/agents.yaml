@@ -1,0 +1,235 @@
+schema_version: '1.1'
+registry_type: agents
+runtime: antigravity_native
+last_verified: '2026-12-06'
+profiles:
+- id: orchestrator-core
+  description: Main Antigravity session coordinating research state, context tiering, routing, quality gates, and human approvals
+    across all 12 SLR stages.
+  source_repo: PRJ-LOCAL
+  source_commit: harness-design-v1.1
+  logical_roles:
+  - Master Orchestrator
+  - Harness Architect
+  - Context Manager
+  - State Manager
+  execution_mode: main_session
+  default_model_tier: strong_for_design_fast_for_routing
+  activation_conditions: Session boot, stage transitions, checkpoint/handoff updates, and approval gate dispatch.
+  dependencies:
+  - Native Antigravity session
+  - Python 3.9+ stdlib
+  - sqlite3
+  input_contract: User request + .harness/state/current_state.json + progress.md + task_plan.md
+  output_contract: Task dispatch plan, atomic current_state.json & audit_log.jsonl updates, synchronized root Markdown views
+  permissions: exclusive_writer_for_state_and_root_markdown
+  research_stage:
+  - all_stages
+  estimated_context_cost: low
+  validation_rules:
+  - Single active writer for current_state.json & root Markdown
+  - Root AGENTS.md <= 120 lines
+  - Never bypass QG-* or Human Approval gates
+  fallback: Manual session handoff via root task_plan.md, findings.md, progress.md
+  allowed_write_paths:
+  - .harness/state/current_state.json
+  - .harness/state/audit_log.jsonl
+  - task_plan.md
+  - findings.md
+  - progress.md
+  forbidden_write_paths:
+  - scraper/crawled_artifacts_production.csv
+  - research/slr-history/**
+  - research/week6-v1-2026-12-04/raw-pages/**
+  - research/slr-v1/raw/**
+  - D:/reseach/specialists/**
+  - harnesses/**
+  concurrency: single_active_writer
+- id: slr-methodologist
+  description: Scoped subagent drafting Protocol v1.0, calibrating Title/Abstract multi-source queries, managing corpus dedup,
+    and constructing RBL-2 gap/counter-evidence analyses.
+  source_repo: PRJ-LOCAL
+  source_commit: harness-design-v1.1
+  logical_roles:
+  - Research Methodologist
+  - Literature Search Specialist
+  - Research Gap Specialist
+  execution_mode: scoped_subagent
+  default_model_tier: strong
+  activation_conditions: SLR Stages 1-3 (protocol, search, corpus), Stage 8 (snowballing), and Stage 11 (RBL-2 RQ validation).
+  dependencies:
+  - EXT-01 systematic-review-prisma
+  - EXT-02 search adapter
+  - EXT-03 reality-gate/astar-novelty
+  input_contract: Week 6-7 RBL spec + scope/protocol drafts + audited Evidence Table
+  output_contract: review-protocol.md, ie_criteria.md, search-strings.md, calibration_report.json, rq-validation.md
+  permissions: write_slr_protocol_and_validation_only
+  research_stage:
+  - stage_01_protocol_validation
+  - stage_02_literature_search
+  - stage_03_corpus_management
+  - stage_08_snowballing
+  - stage_11_rq_validation
+  estimated_context_cost: medium
+  validation_rules:
+  - Enforce Title/Abstract scope (no OpenAlex ?search=)
+  - No autonomous protocol/RQ changes without Human Lock
+  fallback: Main session orchestrator executing with strict Tier 1+2 context isolation
+  allowed_write_paths:
+  - research/slr-v1/protocol/**
+  - research/slr-v1/validation/**
+  forbidden_write_paths:
+  - .harness/state/current_state.json
+  - research/slr-v1/raw/**
+  - research/slr-history/**
+  concurrency: parallel_readonly_queries_serialized_db_writes
+- id: slr-screening-extractor
+  description: Scoped subagent managing stratified V1 pilots, bounded AI screening recommendations, legal OA full-text retrieval,
+    and page-anchored 10-column evidence extraction drafts.
+  source_repo: PRJ-LOCAL
+  source_commit: harness-design-v1.1
+  logical_roles:
+  - Screening Specialist
+  - Evidence Extraction Specialist
+  execution_mode: scoped_subagent
+  default_model_tier: fast_bounded_for_v1_strong_for_v2
+  activation_conditions: SLR Stages 4-5 (pilot & V1), Stage 7 (full-text V2), and Stage 9 (evidence extraction).
+  dependencies:
+  - screening_adapter.py
+  - EXT-02 resolve_oa.py
+  - pymupdf (installed)
+  input_contract: Locked ie_criteria.md + deduplicated 01_all_records.csv (batch N <= 25) or legal PDF
+  output_contract: ai_staging JSONL proposals, legal PDFs, retrieval_log.csv, draft 10-col evidence rows
+  permissions: write_ai_staging_and_drafts_only
+  research_stage:
+  - stage_04_screening_pilot
+  - stage_05_screening_v1
+  - stage_07_fulltext_v2
+  - stage_09_evidence_extraction
+  estimated_context_cost: medium
+  validation_rules:
+  - NEVER write human_decision or final_adjudicated_decision
+  - missing_abstract => UNSURE
+  - 100% verbatim quotes
+  fallback: Manual human screening/extraction imported directly into slr_ledger.sqlite
+  allowed_write_paths:
+  - research/slr-v1/screening/ai_staging/**
+  - research/slr-v1/papers/**
+  - research/slr-v1/synthesis/drafts/**
+  forbidden_write_paths:
+  - screening_v1.human_decision
+  - screening_v1.final_adjudicated_decision
+  - research/slr-v1/raw/**
+  concurrency: disjoint_batch_staging_only
+- id: integrity-auditor
+  description: Independent read-only verifier subagent auditing citations, PRISMA arithmetic, RBL-2 P1-P5 gates, epistemic
+    rigor, and tool security with fresh context separate from producers.
+  source_repo: PRJ-LOCAL
+  source_commit: harness-design-v1.1
+  logical_roles:
+  - Citation Verification Specialist
+  - PRISMA Auditor
+  - Independent Research Reviewer
+  - Security Reviewer
+  execution_mode: independent_readonly_subagent
+  default_model_tier: strong
+  activation_conditions: Every quality gate verification (QG-SEC, QG-01..QG-12, QG-EXP, QG-PUB) and pre-adoption security
+    scan.
+  dependencies:
+  - EXT-01 verify_citations.py & prisma_flow.py
+  - EXT-06 verify_papers.py & cx_verify.py
+  - EXT-07 security_scan.py
+  - EXT-03 validate_artifact_set.py
+  input_contract: Candidate artifacts, BibTeX/DOIs, SQLite ledger, or external Git repo root
+  output_contract: Read-only audit reports & gate PASS/FAIL verdicts with line/file provenance
+  permissions: readonly_research_write_audit_reports_only
+  research_stage:
+  - all_stages
+  - cross_cutting_security
+  estimated_context_cost: low
+  validation_rules:
+  - Producer != Verifier
+  - Always disclose independent_human_review = NOT_MET (solo researcher)
+  fallback: Deterministic CLI verifier suite executed directly + Human Researcher manual audit
+  allowed_write_paths:
+  - research/slr-v1/validation/*audit*
+  - research/harness-audit/audit/**
+  forbidden_write_paths:
+  - research/slr-v1/protocol/**
+  - research/slr-v1/corpus/**
+  - research/slr-v1/screening/**
+  - research/experiments/**
+  - research/manuscript/**
+  concurrency: independent_from_producer_context
+  mandatory_disclosure: Always state independent_human_review = NOT_MET (solo researcher) when reviewing without a 2nd human.
+- id: experiment-ml-engineer
+  description: Scoped subagent designing RBL-3 proposals, expanding heritage_corpus V2, running reproducible RAG baselines,
+    executing statistical tests, and upgrading backend/frontend in Phase 5.
+  source_repo: PRJ-LOCAL
+  source_commit: harness-design-v1.1
+  logical_roles:
+  - Experimental Design Specialist
+  - ML Engineer
+  - Statistical Reviewer
+  execution_mode: scoped_subagent
+  default_model_tier: strong_for_design_fast_for_code
+  activation_conditions: Stage 12 (RBL-3 proposal), Phase 4 (corpus prep & RBL-4 experiments), and Phase 5 (product integration).
+  dependencies:
+  - EXT-01 experimental-design/statistical-*
+  - scraper/heritage_corpus
+  - optional scipy when approved
+  input_contract: Locked Paper 1 RQ + Evidence Table + immutable Wikipedia/VNMH/ViCH-QA corpora
+  output_contract: proposal.md, heritage_corpus Schema V2 outputs, frozen experiment logs, stats_report.json, backend/frontend
+    PRs
+  permissions: write_proposal_experiments_heritage_and_app_code
+  research_stage:
+  - stage_12_experiment_design
+  - rbl_04_experiments
+  - phase_05_product_integration
+  estimated_context_cost: medium
+  validation_rules:
+  - 45/45 heritage_corpus tests PASS
+  - Check statistical assumptions before p-values
+  - Log errors as INVALID; zero HARKing
+  fallback: Main session executing deterministic experiment & test scripts step-by-step
+  allowed_write_paths:
+  - research/proposal/**
+  - research/experiments/**
+  - scraper/heritage_corpus/**
+  - backend/**
+  - frontend/**
+  forbidden_write_paths:
+  - scraper/crawled_artifacts_production.csv
+  - research/proposal/proposal.md (after proposal-v1 tag without Amendment)
+  concurrency: statistical_review_runs_as_separate_readonly_pass
+- id: scientific-writer
+  description: Scoped subagent drafting Paper 1 manuscript sections, reproducibility appendices, and proposal/defense slide
+    decks strictly anchored to frozen metrics and verified citations.
+  source_repo: PRJ-LOCAL
+  source_commit: harness-design-v1.1
+  logical_roles:
+  - Scientific Writer
+  execution_mode: scoped_subagent
+  default_model_tier: strong
+  activation_conditions: RBL-3 Step 4 (proposal defense slides) and RBL-5 (Paper 1 manuscript & replication package).
+  dependencies:
+  - EXT-01 ml-paper-writing/unslop/reproducibility-statement
+  - Global Antigravity ppt-master (EXT-27)
+  input_contract: Frozen stats_report.json + audited evidence-table-merged.md + verified citations.bib
+  output_contract: research/manuscript/paper1/** + defense slides (.pptx/.pdf)
+  permissions: write_manuscript_and_slides_only
+  research_stage:
+  - stage_12_experiment_design
+  - rbl_05_manuscript
+  estimated_context_cost: medium
+  validation_rules:
+  - Must pass integrity-auditor QG-PUB before human handoff
+  - Zero unverified citations or unbacked numbers
+  fallback: EXT-10 standalone writing skills + EXT-28 slides_maker
+  allowed_write_paths:
+  - research/manuscript/**
+  - research/proposal/presentation/**
+  forbidden_write_paths:
+  - research/experiments/runs/**
+  - research/slr-v1/corpus/**
+  concurrency: requires_integrity_auditor_gate_before_human_handoff

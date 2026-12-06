@@ -1,0 +1,1102 @@
+schema_version: '1.1'
+registry_type: repositories
+canonical_specialists_root: D:\reseach\specialists
+canonical_harnesses_root: D:\reseach\museum-platform\harnesses
+last_verified: '2026-12-06'
+repositories:
+- id: EXT-01
+  name: research-agent-skills
+  description: Primary deterministic SLR scripts (dedupe_records.py, prisma_flow.py, verify_citations.py — all stdlib-only
+    MIT) plus 9 curated stage-bound skills; excludes 274 unrelated wet-lab/bio skills.
+  category: specialist
+  source_repo: EXT-01
+  source_commit: 28c716696112
+  source_path: D:\reseach\specialists\research-agent-skills
+  git_remote: https://github.com/KalarisLabs/research-agent-skills
+  git_branch: main
+  git_commit: 28c716696112
+  git_tracked_file_count: 3281
+  license: MIT
+  decision: SELECTIVE_USE
+  layers:
+  - E
+  - F
+  - G
+  - H
+  activation_conditions: Invoke 3 curated stdlib scripts (dedupe_records.py, prisma_flow.py, verify_citations.py) and 9 stage-bound
+    skills; ignore 274 unrelated wet-lab/bio skills and remote install.ps1.
+  dependencies:
+  - Python 3.9+ stdlib (core SLR scripts) / Node CLI
+  input_contract: Local pinned Git repository clone / project working tree
+  output_contract: 'Integration role: SELECTIVE_USE (layers: E,F,G,H)'
+  permissions: read_only_invoke
+  research_stage:
+  - stage_01_protocol_validation
+  - stage_03_corpus_management
+  - stage_09_evidence_extraction
+  - stage_10_prisma
+  - stage_11_rq_validation
+  - stage_12_experiment_design
+  - rbl_04_experiments
+  - rbl_05_manuscript
+  estimated_context_cost: low
+  validation_rules:
+  - Pinned commit == 28c716696112
+  - License == MIT
+  fallback: EXT-02 fallback verify_citations.py + EXT-10 standalone scripts + Week 7 manual templates
+  file_count_tracked: 3281
+  git_tracked_files: 3281
+- id: EXT-02
+  name: lit-review-agent-tools
+  description: 'Primary multi-source search & OA PDF resolution architecture (fetch_papers.py, resolve_oa.py) wrapped via
+    Title/Abstract + 13-col RBL-1 adapter to fix upstream OpenAlex ?search= / arXiv all: defect; fallback citation verifier
+    & ASReview recipe.'
+  category: specialist
+  source_repo: EXT-02
+  source_commit: 792c9714ec11
+  source_path: D:\reseach\specialists\lit-review-agent-tools
+  git_remote: https://github.com/brycewang-stanford/lit-review-agent-tools
+  git_branch: main
+  git_commit: 792c9714ec11
+  git_tracked_file_count: 73
+  license: CC0-1.0
+  decision: ADAPTER
+  layers:
+  - F
+  - G
+  activation_conditions: Wrap fetch_papers.py in Title/Abstract + 13-col RBL-1 adapter (never invoke raw OpenAlex ?search=);
+    use resolve_oa.py and fallback verify_citations.py.
+  dependencies:
+  - Python 3 stdlib
+  input_contract: Local pinned Git repository clone / project working tree
+  output_contract: 'Integration role: ADAPTER (layers: F,G)'
+  permissions: read_only_adapter
+  research_stage:
+  - stage_01_protocol_validation
+  - stage_02_literature_search
+  - stage_05_screening_v1
+  - stage_07_fulltext_v2
+  - stage_09_evidence_extraction
+  estimated_context_cost: low
+  validation_rules:
+  - Pinned commit == 792c9714ec11
+  - License == CC0-1.0
+  fallback: Manual scholarly DB CSV/BibTeX exports + manual publisher/author PDF retrieval
+  file_count_tracked: 73
+  git_tracked_files: 73
+- id: EXT-03
+  name: Academic-Research-Agent-Skill
+  description: Primary RQ falsifier discipline (reality-gate, astar-novelty, claim-verify, reviewer-sim) and deterministic
+    artifact-set validator.
+  category: specialist
+  source_repo: EXT-03
+  source_commit: 7be432270686
+  source_path: D:\reseach\specialists\Academic-Research-Agent-Skill
+  duplicate_paths:
+  - D:\reseach\LLM_Certified_Packing_TAIMMA\Academic-Research-Agent-Skill
+  git_remote: https://github.com/ngtiendong/Academic-Research-Agent-Skill
+  git_branch: main
+  git_commit: 7be432270686
+  git_tracked_file_count: 89
+  license: MIT
+  decision: SELECTIVE_USE
+  layers:
+  - E
+  - G
+  activation_conditions: Stage 11-12 RQ falsification, novelty/claim audits, and scripts/validate_artifact_set.py quality
+    gates.
+  dependencies:
+  - Markdown skills + Python 3 stdlib validator
+  input_contract: Local pinned Git repository clone / project working tree
+  output_contract: 'Integration role: SELECTIVE_USE (layers: E,G)'
+  permissions: read_only_invoke
+  research_stage:
+  - stage_01_protocol_validation
+  - stage_11_rq_validation
+  - stage_12_experiment_design
+  - rbl_05_manuscript
+  - all_stages
+  estimated_context_cost: low
+  validation_rules:
+  - Pinned commit == 7be432270686
+  - License == MIT
+  fallback: EXT-01 ara-rigor-reviewer + verify_gate_runner.py + Week 7 RBL-2 checklists
+  file_count_tracked: 89
+  git_tracked_files: 89
+- id: EXT-04
+  name: planning-with-files
+  description: Primary human-facing persistent planning/handoff pattern (already ported into root task_plan.md, findings.md,
+    progress.md); do NOT install auto-hooks or Claude-only session-catchup.py.
+  category: harness
+  source_repo: EXT-04
+  source_commit: 33994b7ba5cb
+  source_path: D:\reseach\museum-platform\harnesses\planning-with-files
+  git_remote: https://github.com/OthmanAdi/planning-with-files.git
+  git_branch: master
+  git_commit: 33994b7ba5cb
+  git_tracked_file_count: 812
+  license: MIT
+  decision: PORT
+  layers:
+  - C
+  activation_conditions: Markdown 3-file pattern ported to root task_plan.md/findings.md/progress.md; exclude bash/codex hooks,
+    Claude-only session-catchup.py, and backtick-incompatible check-complete.ps1.
+  dependencies:
+  - Markdown + PowerShell/Python helpers
+  input_contract: Local pinned Git repository clone / project working tree
+  output_contract: 'Integration role: PORT (layers: C)'
+  permissions: read_only_port
+  research_stage:
+  - all_stages
+  estimated_context_cost: low
+  validation_rules:
+  - Pinned commit == 33994b7ba5cb
+  - License == MIT
+  fallback: Manual updates to root task_plan.md, findings.md, progress.md
+  file_count_tracked: 812
+  git_tracked_files: 812
+- id: EXT-05
+  name: Agent-Skills-for-Context-Engineering
+  description: Primary Context Engineering pattern library (context-fundamentals, context-optimization, context-compression,
+    filesystem-context, instruction-surface-security, memory-systems); supersedes older fork context-management-for-antigravity.
+  category: harness
+  source_repo: EXT-05
+  source_commit: 9f062cad10b9
+  source_path: D:\reseach\museum-platform\harnesses\Agent-Skills-for-Context-Engineering
+  git_remote: https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering.git
+  git_branch: main
+  git_commit: 9f062cad10b9
+  git_tracked_file_count: 523
+  license: MIT
+  decision: SELECTIVE_USE
+  layers:
+  - B
+  - A
+  activation_conditions: Load 6 curated context/security skills (out of 20 core skills / 26 SKILL.md total) on demand for
+    Tier 0-3 context hygiene and prompt-injection defense.
+  dependencies:
+  - Markdown skills + Python reference scripts
+  input_contract: Local pinned Git repository clone / project working tree
+  output_contract: 'Integration role: SELECTIVE_USE (layers: B,A)'
+  permissions: read_only_reference
+  research_stage:
+  - all_stages
+  - cross_cutting_security
+  estimated_context_cost: low
+  validation_rules:
+  - Pinned commit == 9f062cad10b9
+  - License == MIT
+  fallback: Root AGENTS.md & architecture/CONTEXT_ARCHITECTURE.md
+  file_count_tracked: 523
+  git_tracked_files: 523
+- id: EXT-06
+  name: Auto-claude-code-research-in-sleep
+  description: Independent Verifier for paper existence (tools/verify_papers.py) and fail-closed citation field checks (cx_verify.py)
+    + write-guard concept (corpus_write_guard.py); all 12 MCP servers (incl. feishu/minimax/cursor-exec --trust) and experiment-queue
+    shell=True explicitly blocked.
+  category: specialist
+  source_repo: EXT-06
+  source_commit: ae2e4ae49d12
+  source_path: D:\reseach\specialists\Auto-claude-code-research-in-sleep
+  git_remote: https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep
+  git_branch: main
+  git_commit: ae2e4ae49d12
+  git_tracked_file_count: 776
+  license: MIT
+  decision: VERIFIER
+  layers:
+  - G
+  - F
+  activation_conditions: Allow ONLY tools/verify_papers.py and skills/citation-crosscheck/scripts/cx_verify.py; BLOCK all
+    12 MCP servers (incl. cursor-exec --trust, feishu-bridge, minimax-chat) and experiment-queue (shell=True).
+  dependencies:
+  - Python 3 + 12 MCP bridges
+  input_contract: Local pinned Git repository clone / project working tree
+  output_contract: 'Integration role: VERIFIER (layers: G,F)'
+  permissions: restricted_verifier_only
+  research_stage:
+  - stage_08_snowballing
+  - stage_09_evidence_extraction
+  - rbl_05_manuscript
+  estimated_context_cost: low
+  validation_rules:
+  - Pinned commit == ae2e4ae49d12
+  - License == MIT
+  fallback: EXT-01 verify_citations.py + EXT-02 fallback verify_citations.py
+  file_count_tracked: 776
+  git_tracked_files: 776
+- id: EXT-07
+  name: awesome-academic-skills
+  description: Primary deterministic read-only static security scanner (framework/scanner/security_scan.py + rules/patterns.yml)
+    for vetting external skills/MCPs prior to adoption.
+  category: specialist
+  source_repo: EXT-07
+  source_commit: 5975c4ee37f0
+  source_path: D:\reseach\specialists\awesome-academic-skills
+  git_remote: https://github.com/O0000-code/awesome-academic-skills
+  git_branch: main
+  git_commit: 5975c4ee37f0
+  git_tracked_file_count: 277
+  license: CC0-1.0
+  decision: VERIFIER
+  layers:
+  - G
+  - A
+  activation_conditions: Run framework/scanner/security_scan.py as mandatory QG-SEC pre-adoption static security check.
+  dependencies:
+  - Python 3 + PyYAML
+  input_contract: Local pinned Git repository clone / project working tree
+  output_contract: 'Integration role: VERIFIER (layers: G,A)'
+  permissions: read_only_invoke
+  research_stage:
+  - cross_cutting_security
+  estimated_context_cost: low
+  validation_rules:
+  - Pinned commit == 5975c4ee37f0
+  - License == CC0-1.0
+  fallback: Manual static regex + LICENSE inspection
+  file_count_tracked: 277
+  git_tracked_files: 277
+- id: EXT-08
+  name: slr-prisma
+  description: Reference for PRISMA 2020 27-item checklist and reporting narrative; operationally superseded by research-agent-skills/skills/systematic-review-prisma
+    which bundles stdlib Python dedup and checked PRISMA flow scripts.
+  category: specialist
+  source_repo: EXT-08
+  source_commit: 0614d2f6d39f
+  source_path: D:\reseach\specialists\slr-prisma
+  git_remote: https://github.com/keemanxp/slr-prisma
+  git_branch: main
+  git_commit: 0614d2f6d39f
+  git_tracked_file_count: 5
+  license: MIT
+  decision: REFERENCE
+  layers:
+  - E
+  - H
+  activation_conditions: Consult references/prisma-2020-checklist.md for reporting audit; superseded operationally by EXT-01
+    prisma_flow.py.
+  dependencies:
+  - Markdown only
+  input_contract: Local pinned Git repository clone / project working tree
+  output_contract: 'Integration role: REFERENCE (layers: E,H)'
+  permissions: read_only_reference
+  research_stage:
+  - stage_10_prisma
+  - rbl_05_manuscript
+  estimated_context_cost: low
+  validation_rules:
+  - Pinned commit == 0614d2f6d39f
+  - License == MIT
+  fallback: EXT-01 systematic-review-prisma
+  file_count_tracked: 5
+  git_tracked_files: 5
+- id: EXT-09
+  name: paper-qa
+  description: Deferred to Stage 7-9 (Full-text V2 & Evidence Extraction) once legal PDFs are collected and API/local-model
+    credentials are approved; not suitable for V1 screening.
+  category: specialist
+  source_repo: EXT-09
+  source_commit: c692d0dfeac4
+  source_path: D:\reseach\specialists\paper-qa
+  git_remote: https://github.com/future-house/paper-qa
+  git_branch: main
+  git_commit: c692d0dfeac4
+  git_tracked_file_count: 184
+  license: Apache-2.0
+  decision: DEFERRED
+  layers:
+  - F
+  activation_conditions: Enable only at Stage 7-9 after legal PDF collection and explicit human approval for venv install
+    & API budget.
+  dependencies:
+  - Python 3.11-3.14 + LLM APIs
+  input_contract: Local pinned Git repository clone / project working tree
+  output_contract: 'Integration role: DEFERRED (layers: F)'
+  permissions: disabled_until_stage_07
+  research_stage:
+  - stage_07_fulltext_v2
+  - stage_09_evidence_extraction
+  estimated_context_cost: low
+  validation_rules:
+  - Pinned commit == c692d0dfeac4
+  - License == Apache-2.0
+  fallback: Local pymupdf page-anchored PDF extraction
+  file_count_tracked: 184
+  git_tracked_files: 184
+- id: EXT-10
+  name: claude-scientific-writer
+  description: Fallback scientific writing & peer-review claim-evidence validation scripts (validate_claim_evidence.py, validate_citations.py);
+    core API/CLI runtime rejected due to claude_agent_sdk lock-in and default bypassPermissions.
+  category: specialist
+  source_repo: EXT-10
+  source_commit: 9820740d2528
+  source_path: D:\reseach\specialists\claude-scientific-writer
+  git_remote: https://github.com/K-Dense-AI/claude-scientific-writer
+  git_branch: main
+  git_commit: 9820740d2528
+  git_tracked_file_count: 1838
+  license: MIT
+  decision: FALLBACK
+  layers:
+  - H
+  - G
+  activation_conditions: Fallback ONLY for standalone validate_claim_evidence.py and venue-templates; runtime scientific_writer/api.py
+    (bypassPermissions) BLOCKED.
+  dependencies:
+  - Python 3.10+ (Claude Agent SDK for runtime; stdlib/Python for skill scripts)
+  input_contract: Local pinned Git repository clone / project working tree
+  output_contract: 'Integration role: FALLBACK (layers: H,G)'
+  permissions: restricted_scripts_only
+  research_stage:
+  - stage_11_rq_validation
+  - rbl_05_manuscript
+  estimated_context_cost: low
+  validation_rules:
+  - Pinned commit == 9820740d2528
+  - License == MIT
+  fallback: EXT-01 writing skills + SK-CLAIM-VERIFY
+  file_count_tracked: 1838
+  git_tracked_files: 1838
+- id: EXT-11
+  name: Research-Agent-Harness
+  description: Architecture reference ONLY for ledger-computed PRISMA (prisma.py) and LaTeX citation-context linting (writing_lint/);
+    zero code copied due to CC-BY-NC-4.0 non-commercial restriction on citation_gate/writing_lint/prisma.py and OpenProgram
+    dependency.
+  category: specialist
+  source_repo: EXT-11
+  source_commit: d324eb4b3b2c
+  source_path: D:\reseach\specialists\Research-Agent-Harness
+  git_remote: https://github.com/Fzkuji/Research-Agent-Harness
+  git_branch: main
+  git_commit: d324eb4b3b2c
+  git_tracked_file_count: 1496
+  license: MIT AND CC-BY-NC-4.0
+  decision: REFERENCE
+  layers:
+  - A
+  - G
+  - F
+  activation_conditions: Study architecture only; zero code copied due to CC-BY-NC-4.0 non-commercial license and OpenProgram
+    runtime dependency.
+  dependencies:
+  - Python 3.10+ inside OpenProgram runtime
+  input_contract: Local pinned Git repository clone / project working tree
+  output_contract: 'Integration role: REFERENCE (layers: A,G,F)'
+  permissions: read_only_reference_no_copy
+  research_stage:
+  - stage_10_prisma
+  - rbl_05_manuscript
+  estimated_context_cost: low
+  validation_rules:
+  - Pinned commit == d324eb4b3b2c
+  - License == MIT AND CC-BY-NC-4.0
+  - ZERO code copied/vendored (reference or rejected only)
+  fallback: EXT-01 prisma_flow.py & verify_citations.py (MIT)
+  file_count_tracked: 1496
+  git_tracked_files: 1496
+- id: EXT-12
+  name: storm
+  description: 'Rejected for SLR: generates unstructured web-sourced Wikipedia-style surveys without PRISMA/IC-EC/reproducibility
+    discipline; violates Week 6-7 SLR governance.'
+  category: specialist
+  source_repo: EXT-12
+  source_commit: fb951af7744d
+  source_path: D:\reseach\specialists\storm
+  git_remote: https://github.com/stanford-oval/storm
+  git_branch: main
+  git_commit: fb951af7744d
+  git_tracked_file_count: 74
+  license: MIT
+  decision: REJECTED
+  layers:
+  - F
+  - H
+  activation_conditions: Never use for SLR (non-PRISMA web synthesis, stale dspy_ai==2.4.9).
+  dependencies:
+  - Python + dspy_ai==2.4.9 + external search/LLM APIs
+  input_contract: Local pinned Git repository clone / project working tree
+  output_contract: 'Integration role: REJECTED (layers: F,H)'
+  permissions: blocked
+  research_stage:
+  - rejected
+  estimated_context_cost: none_blocked
+  validation_rules:
+  - Pinned commit == fb951af7744d
+  - License == MIT
+  fallback: N/A (rejected; use CAP-SEARCH-TA)
+  file_count_tracked: 74
+  git_tracked_files: 74
+- id: EXT-13
+  name: Awesome-Auto-Research
+  description: Read-only curated bibliography index (single README.md, zero code, no license).
+  category: specialist
+  source_repo: EXT-13
+  source_commit: 4a36852cd87a
+  source_path: D:\reseach\specialists\Awesome-Auto-Research
+  git_remote: https://github.com/YoujunZhao/Awesome-Auto-Research
+  git_branch: main
+  git_commit: 4a36852cd87a
+  git_tracked_file_count: 1
+  license: NONE
+  decision: REFERENCE
+  layers:
+  - E
+  activation_conditions: Curated reading index only (no license, no code).
+  dependencies:
+  - Markdown only
+  input_contract: Local pinned Git repository clone / project working tree
+  output_contract: 'Integration role: REFERENCE (layers: E)'
+  permissions: read_only_reference_no_copy
+  research_stage:
+  - reference_only
+  estimated_context_cost: low
+  validation_rules:
+  - Pinned commit == 4a36852cd87a
+  - License == NONE
+  - ZERO code copied/vendored (reference or rejected only)
+  fallback: N/A (static list)
+  file_count_tracked: 1
+  git_tracked_files: 1
+- id: EXT-14
+  name: Awesome-Auto-Research-Tools
+  description: Read-only curated catalog of autonomous research tools (only maintenance script update_stars.py).
+  category: specialist
+  source_repo: EXT-14
+  source_commit: 30d6514f82c3
+  source_path: D:\reseach\specialists\Awesome-Auto-Research-Tools
+  git_remote: https://github.com/handsome-rich/Awesome-Auto-Research-Tools
+  git_branch: main
+  git_commit: 30d6514f82c3
+  git_tracked_file_count: 12
+  license: CC0-1.0
+  decision: REFERENCE
+  layers:
+  - E
+  activation_conditions: Curated tool catalog only.
+  dependencies:
+  - Markdown + star-updater Python script
+  input_contract: Local pinned Git repository clone / project working tree
+  output_contract: 'Integration role: REFERENCE (layers: E)'
+  permissions: read_only_reference
+  research_stage:
+  - reference_only
+  estimated_context_cost: low
+  validation_rules:
+  - Pinned commit == 30d6514f82c3
+  - License == CC0-1.0
+  fallback: N/A (static catalog)
+  file_count_tracked: 12
+  git_tracked_files: 12
+- id: EXT-15
+  name: agent-harness-kit
+  description: Architecture reference for pure deterministic harness derivation (engine.mjs), atomic file transactions (file-transaction.mjs),
+    and session-handoff templates; not executed as CLI to avoid clobbering brownfield AGENTS.md.
+  category: harness
+  source_repo: EXT-15
+  source_commit: 8ded5cc5755f
+  source_path: D:\reseach\museum-platform\harnesses\agent-harness-kit
+  git_remote: https://github.com/RolePlayingTech/agent-harness-kit.git
+  git_branch: main
+  git_commit: 8ded5cc5755f
+  git_tracked_file_count: 63
+  license: MIT
+  decision: REFERENCE
+  layers:
+  - A
+  - D
+  activation_conditions: Architecture reference for pure harness derivation & file transactions; do not run CLI over brownfield
+    AGENTS.md.
+  dependencies:
+  - Node.js (zero deps)
+  input_contract: Local pinned Git repository clone / project working tree
+  output_contract: 'Integration role: REFERENCE (layers: A,D)'
+  permissions: read_only_reference
+  research_stage:
+  - reference_only
+  estimated_context_cost: low
+  validation_rules:
+  - Pinned commit == 8ded5cc5755f
+  - License == MIT
+  fallback: Project-local .harness/ control plane
+  file_count_tracked: 63
+  git_tracked_files: 63
+- id: EXT-16
+  name: harness
+  description: Architecture reference for pillars-on-demand (pillars.ts), drift detection, and ADR templates; not installed
+    to avoid overlapping harness tooling and Node build overhead.
+  category: harness
+  source_repo: EXT-16
+  source_commit: 219e2ff82e59
+  source_path: D:\reseach\museum-platform\harnesses\harness
+  git_remote: https://github.com/vaubaan/harness.git
+  git_branch: main
+  git_commit: 219e2ff82e59
+  git_tracked_file_count: 298
+  license: Apache-2.0
+  decision: REFERENCE
+  layers:
+  - A
+  - D
+  activation_conditions: Architecture reference for pillars-on-demand & drift detection.
+  dependencies:
+  - Node.js / TypeScript
+  input_contract: Local pinned Git repository clone / project working tree
+  output_contract: 'Integration role: REFERENCE (layers: A,D)'
+  permissions: read_only_reference
+  research_stage:
+  - reference_only
+  estimated_context_cost: low
+  validation_rules:
+  - Pinned commit == 219e2ff82e59
+  - License == Apache-2.0
+  fallback: Project-local .harness/ control plane
+  file_count_tracked: 298
+  git_tracked_files: 298
+- id: EXT-17
+  name: OpenSpec
+  description: Deferred to Phase 5 (Spring Boot backend + Next.js frontend integration changes); unnecessary spec-workflow
+    overhead during SLR Phases 1-3.
+  category: harness
+  source_repo: EXT-17
+  source_commit: 7413e4142d8e
+  source_path: D:\reseach\museum-platform\harnesses\OpenSpec
+  git_remote: https://github.com/Fission-AI/OpenSpec.git
+  git_branch: main
+  git_commit: 7413e4142d8e
+  git_tracked_file_count: 1436
+  license: MIT
+  decision: DEFERRED
+  layers:
+  - D
+  activation_conditions: Deferred to Phase 5 backend/frontend product changes.
+  dependencies:
+  - Node.js / TypeScript CLI
+  input_contract: Local pinned Git repository clone / project working tree
+  output_contract: 'Integration role: DEFERRED (layers: D)'
+  permissions: disabled_until_phase_05
+  research_stage:
+  - phase_05_product_integration
+  estimated_context_cost: low
+  validation_rules:
+  - Pinned commit == 7413e4142d8e
+  - License == MIT
+  fallback: Direct Git branch workflow in backend/ & frontend/
+  file_count_tracked: 1436
+  git_tracked_files: 1436
+- id: EXT-18
+  name: antigravity-production-engineering-system
+  description: Concept reference ONLY (Always-On/Glob/Model-Decision rule loading; task DAG validation concepts). Zero code
+    copied because repo has NO LICENSE (All Rights Reserved) and hooks invoke python3 on every tool call.
+  category: harness
+  source_repo: EXT-18
+  source_commit: 18068f35fc54
+  source_path: D:\reseach\museum-platform\harnesses\antigravity-production-engineering-system
+  git_remote: https://github.com/Omnish007/antigravity-production-engineering-system.git
+  git_branch: main
+  git_commit: 18068f35fc54
+  git_tracked_file_count: 189
+  license: NONE
+  decision: REFERENCE
+  layers:
+  - A
+  - D
+  activation_conditions: Concept reference only (Always-On/Glob/Model-Decision rule modes); ZERO code copied due to missing
+    license & Linux python3 hooks.
+  dependencies:
+  - Python 3 + Antigravity hooks.json
+  input_contract: Local pinned Git repository clone / project working tree
+  output_contract: 'Integration role: REFERENCE (layers: A,D)'
+  permissions: read_only_reference_no_copy
+  research_stage:
+  - reference_only
+  estimated_context_cost: low
+  validation_rules:
+  - Pinned commit == 18068f35fc54
+  - License == NONE
+  - ZERO code copied/vendored (reference or rejected only)
+  fallback: Native Antigravity AGENTS.md + .harness/router.py
+  file_count_tracked: 189
+  git_tracked_files: 189
+- id: EXT-19
+  name: Harness_Engineering
+  description: 'Rejected: no license file (All Rights Reserved), stale (Feb 2026), Claude-only hooks blocking legitimate Windows
+    path/PowerShell syntax, superseded by MIT/Apache references.'
+  category: harness
+  source_repo: EXT-19
+  source_commit: 3c7cfab4250b
+  source_path: D:\reseach\museum-platform\harnesses\Harness_Engineering
+  git_remote: https://github.com/ArtemisAI/Harness_Engineering.git
+  git_branch: main
+  git_commit: 3c7cfab4250b
+  git_tracked_file_count: 101
+  license: NONE
+  decision: REJECTED
+  layers:
+  - A
+  - D
+  activation_conditions: 'Rejected: missing license, stale, Windows-incompatible Claude bash guard.'
+  dependencies:
+  - Bash + Python Claude hooks
+  input_contract: Local pinned Git repository clone / project working tree
+  output_contract: 'Integration role: REJECTED (layers: A,D)'
+  permissions: blocked
+  research_stage:
+  - rejected
+  estimated_context_cost: none_blocked
+  validation_rules:
+  - Pinned commit == 3c7cfab4250b
+  - License == NONE
+  - ZERO code copied/vendored (reference or rejected only)
+  fallback: N/A (rejected)
+  file_count_tracked: 101
+  git_tracked_files: 101
+- id: EXT-20
+  name: context-management-for-antigravity
+  description: Rejected as redundant older fork (June 2026, 15 skills) of Agent-Skills-for-Context-Engineering (Nov 2026,
+    20 core skills / 26 SKILL.md total + scripts); retaining upstream eliminates overlap.
+  category: harness
+  source_repo: EXT-20
+  source_commit: 67ee0c628257
+  source_path: D:\reseach\museum-platform\harnesses\context-management-for-antigravity
+  git_remote: https://github.com/maybeanns/context-management-for-antigravity.git
+  git_branch: master
+  git_commit: 67ee0c628257
+  git_tracked_file_count: 76
+  license: MIT
+  decision: REJECTED
+  layers:
+  - B
+  activation_conditions: Rejected as redundant older fork (June 2026, 15 skills) of EXT-05 (20 core skills / 26 SKILL.md total).
+  dependencies:
+  - Node copier CLI + Markdown skills
+  input_contract: Local pinned Git repository clone / project working tree
+  output_contract: 'Integration role: REJECTED (layers: B)'
+  permissions: blocked
+  research_stage:
+  - rejected
+  estimated_context_cost: none_blocked
+  validation_rules:
+  - Pinned commit == 67ee0c628257
+  - License == MIT
+  fallback: EXT-05 Agent-Skills-for-Context-Engineering (upstream)
+  file_count_tracked: 76
+  git_tracked_files: 76
+- id: EXT-21
+  name: everything-gemini
+  description: 'Rejected: bloated 124-SKILL.md/34-agent bundle with simulated Harness2 scripts, bash-only hooks (hardcoded
+    Gemini 1.5/2.0 pricing in budget-gate.sh), and irrelevant corporate personas.'
+  category: harness
+  source_repo: EXT-21
+  source_commit: 49acad42893e
+  source_path: D:\reseach\museum-platform\harnesses\everything-gemini
+  git_remote: https://github.com/salmandev/everything-gemini.git
+  git_branch: main
+  git_commit: 49acad42893e
+  git_tracked_file_count: 332
+  license: Apache-2.0
+  decision: REJECTED
+  layers:
+  - A
+  - B
+  - D
+  activation_conditions: 'Rejected: bloated 124-SKILL.md/34-agent pack, bash-only Linux hooks, simulated Harness2 demos, hardcoded
+    Gemini 1.5/2.0 pricing.'
+  dependencies:
+  - Bash hooks + Node inline + simulated Python demos
+  input_contract: Local pinned Git repository clone / project working tree
+  output_contract: 'Integration role: REJECTED (layers: A,B,D)'
+  permissions: blocked
+  research_stage:
+  - rejected
+  estimated_context_cost: none_blocked
+  validation_rules:
+  - Pinned commit == 49acad42893e
+  - License == Apache-2.0
+  fallback: N/A (rejected)
+  file_count_tracked: 332
+  git_tracked_files: 332
+- id: EXT-22
+  name: cookiecutter-ml-research
+  description: Directory layout reference for Phase 4-5 RAG/ML experiments (experiments/, scripts/, src/, tests/, pyproject.toml).
+  category: harness
+  source_repo: EXT-22
+  source_commit: d11eb0ebfaea
+  source_path: D:\reseach\museum-platform\harnesses\cookiecutter-ml-research
+  git_remote: https://github.com/csinva/cookiecutter-ml-research.git
+  git_branch: main
+  git_commit: d11eb0ebfaea
+  git_tracked_file_count: 33
+  license: MIT
+  decision: REFERENCE
+  layers:
+  - D
+  - F
+  activation_conditions: Phase 4-5 ML/RAG experiment directory reference.
+  dependencies:
+  - Python >=3.12 + uv
+  input_contract: Local pinned Git repository clone / project working tree
+  output_contract: 'Integration role: REFERENCE (layers: D,F)'
+  permissions: read_only_reference
+  research_stage:
+  - stage_12_experiment_design
+  - rbl_04_experiments
+  estimated_context_cost: low
+  validation_rules:
+  - Pinned commit == d11eb0ebfaea
+  - License == MIT
+  fallback: architecture/TARGET_PROJECT_STRUCTURE.md
+  file_count_tracked: 33
+  git_tracked_files: 33
+- id: EXT-23
+  name: cookiecutter-reproducible-science
+  description: Directory layout reference for immutable data/raw vs data/interim vs data/processed and reports/figures separation.
+  category: harness
+  source_repo: EXT-23
+  source_commit: 4feec581caac
+  source_path: D:\reseach\museum-platform\harnesses\cookiecutter-reproducible-science
+  git_remote: https://github.com/mkrapp/cookiecutter-reproducible-science.git
+  git_branch: master
+  git_commit: 4feec581caac
+  git_tracked_file_count: 23
+  license: BSD-3-Clause
+  decision: REFERENCE
+  layers:
+  - D
+  - G
+  activation_conditions: Immutable raw/interim/processed data layout reference.
+  dependencies:
+  - Cookiecutter template
+  input_contract: Local pinned Git repository clone / project working tree
+  output_contract: 'Integration role: REFERENCE (layers: D,G)'
+  permissions: read_only_reference
+  research_stage:
+  - stage_03_corpus_management
+  - stage_12_experiment_design
+  estimated_context_cost: low
+  validation_rules:
+  - Pinned commit == 4feec581caac
+  - License == BSD-3-Clause
+  fallback: architecture/TARGET_PROJECT_STRUCTURE.md
+  file_count_tracked: 23
+  git_tracked_files: 23
+- id: EXT-24
+  name: cookiecutter-research-project
+  description: Conceptual directory reference only (data/core vs products vs scratch, manuscripts/, tables/); zero code copied
+    due to missing license.
+  category: harness
+  source_repo: EXT-24
+  source_commit: cb1d4c8d1c6e
+  source_path: D:\reseach\museum-platform\harnesses\cookiecutter-research-project
+  git_remote: https://github.com/jdhenshaw/cookiecutter-research-project.git
+  git_branch: main
+  git_commit: cb1d4c8d1c6e
+  git_tracked_file_count: 39
+  license: NONE
+  decision: REFERENCE
+  layers:
+  - D
+  activation_conditions: Conceptual layout reference only; zero code copied due to missing license.
+  dependencies:
+  - Cookiecutter + Python
+  input_contract: Local pinned Git repository clone / project working tree
+  output_contract: 'Integration role: REFERENCE (layers: D)'
+  permissions: read_only_reference_no_copy
+  research_stage:
+  - reference_only
+  estimated_context_cost: low
+  validation_rules:
+  - Pinned commit == cb1d4c8d1c6e
+  - License == NONE
+  - ZERO code copied/vendored (reference or rejected only)
+  fallback: architecture/TARGET_PROJECT_STRUCTURE.md
+  file_count_tracked: 39
+  git_tracked_files: 39
+- id: EXT-25
+  name: cookiecutter-scientific-research
+  description: Reference for .agents/rules/ + reproducible scientific Python layout; not scaffolded via cookiecutter because
+    museum-platform is brownfield.
+  category: harness
+  source_repo: EXT-25
+  source_commit: 3494adf0673c
+  source_path: D:\reseach\museum-platform\harnesses\cookiecutter-scientific-research
+  git_remote: https://github.com/Vncntvx/cookiecutter-scientific-research.git
+  git_branch: master
+  git_commit: 3494adf0673c
+  git_tracked_file_count: 89
+  license: MIT
+  decision: REFERENCE
+  layers:
+  - D
+  - B
+  activation_conditions: Reference for .agents/rules/ scientific conventions.
+  dependencies:
+  - Python >=3.10 + Cookiecutter
+  input_contract: Local pinned Git repository clone / project working tree
+  output_contract: 'Integration role: REFERENCE (layers: D,B)'
+  permissions: read_only_reference
+  research_stage:
+  - stage_12_experiment_design
+  estimated_context_cost: low
+  validation_rules:
+  - Pinned commit == 3494adf0673c
+  - License == MIT
+  fallback: architecture/TARGET_PROJECT_STRUCTURE.md
+  file_count_tracked: 89
+  git_tracked_files: 89
+- id: EXT-26
+  name: research-template
+  description: Reference for replication-package conventions (results/, docs/) for RBL-5 submission archive.
+  category: harness
+  source_repo: EXT-26
+  source_commit: ffb11e837e56
+  source_path: D:\reseach\museum-platform\harnesses\research-template
+  git_remote: https://github.com/CBS-HPC/research-template.git
+  git_branch: main
+  git_commit: ffb11e837e56
+  git_tracked_file_count: 31
+  license: MIT AND CC-BY-4.0
+  decision: REFERENCE
+  layers:
+  - D
+  - G
+  activation_conditions: Reference for RBL-5 replication package organization.
+  dependencies:
+  - Cookiecutter + Python/PS1
+  input_contract: Local pinned Git repository clone / project working tree
+  output_contract: 'Integration role: REFERENCE (layers: D,G)'
+  permissions: read_only_reference
+  research_stage:
+  - rbl_05_manuscript
+  estimated_context_cost: low
+  validation_rules:
+  - Pinned commit == ffb11e837e56
+  - License == MIT AND CC-BY-4.0
+  fallback: EXT-01 reproducibility-statement
+  file_count_tracked: 31
+  git_tracked_files: 31
+- id: EXT-27
+  name: ppt-master
+  description: Deferred to RBL-3 Step 4 (Proposal defense slides) and RBL-5 defense; already available natively via global
+    Antigravity ppt-master skill without wiring external clone.
+  category: external_tool
+  source_repo: EXT-27
+  source_commit: d8f704bc8c15
+  source_path: D:\reseach\knowledge_graph_research\slide_tools\ppt-master
+  git_remote: https://github.com/hugohe3/ppt-master.git
+  git_branch: main
+  git_commit: d8f704bc8c15
+  git_tracked_file_count: 13182
+  license: MIT
+  decision: DEFERRED
+  layers:
+  - H
+  activation_conditions: Deferred to RBL-3 Step 4 & RBL-5 slides; invoke global Antigravity ppt-master skill rather than external
+    clone.
+  dependencies:
+  - Python 3 + python-pptx
+  input_contract: Local pinned Git repository clone / project working tree
+  output_contract: 'Integration role: DEFERRED (layers: H)'
+  permissions: use_global_antigravity_skill
+  research_stage:
+  - stage_12_experiment_design
+  - rbl_05_manuscript
+  estimated_context_cost: low
+  validation_rules:
+  - Pinned commit == d8f704bc8c15
+  - License == MIT
+  fallback: EXT-28 slides_maker
+  file_count_tracked: 13182
+  git_tracked_files: 13182
+- id: EXT-28
+  name: slides_maker
+  description: Fallback slide generator behind ppt-master for RBL-3/RBL-5 defense decks.
+  category: external_tool
+  source_repo: EXT-28
+  source_commit: 2604dcf3709f
+  source_path: D:\reseach\knowledge_graph_research\slide_tools\slides_maker
+  git_remote: https://github.com/addsumtech/slides_maker.git
+  git_branch: main
+  git_commit: 2604dcf3709f
+  git_tracked_file_count: 500
+  license: MIT
+  decision: FALLBACK
+  layers:
+  - H
+  activation_conditions: Fallback presentation tool behind ppt-master.
+  dependencies:
+  - Python 3 + Claude plugin
+  input_contract: Local pinned Git repository clone / project working tree
+  output_contract: 'Integration role: FALLBACK (layers: H)'
+  permissions: read_only_fallback
+  research_stage:
+  - stage_12_experiment_design
+  - rbl_05_manuscript
+  estimated_context_cost: low
+  validation_rules:
+  - Pinned commit == 2604dcf3709f
+  - License == MIT
+  fallback: Global Antigravity ppt-master skill (EXT-27)
+  file_count_tracked: 500
+  git_tracked_files: 500
+- id: PRJ-01
+  name: museum-platform-backend
+  description: 'Active Museum Platform backend (26 non-build source/config files; 1,123 legacy artifacts; basic QuestionAnswerAdvisor
+    RAG). BL-07: rotate/externalize hardcoded AQ.A... Gemini key & DB password in application.properties before initial git
+    commit.'
+  category: project
+  source_repo: PRJ-01
+  source_commit: UNBORN
+  source_path: D:\reseach\museum-platform\backend
+  git_remote: NONE
+  git_branch: UNBORN
+  git_commit: UNBORN
+  git_tracked_file_count: 26
+  license: Project-Owned
+  decision: DIRECT_USE
+  layers:
+  - D
+  activation_conditions: Active Spring Boot 3.4.3 + pgvector backend; BL-07 rotate/externalize hardcoded AQ.A... Gemini key
+    & DB password before initial Git commit; hold RAG changes until RBL-4.
+  dependencies:
+  - Java / Spring Boot 3.4.3 + PostgreSQL 15/pgvector
+  input_contract: Local pinned Git repository clone / project working tree
+  output_contract: 'Integration role: DIRECT_USE (layers: D)'
+  permissions: read_write_phase_05
+  research_stage:
+  - phase_05_product_integration
+  estimated_context_cost: low
+  validation_rules:
+  - Pinned commit == UNBORN
+  - License == Project-Owned
+  - 'BL-07: Do NOT commit/push application.properties until AQ.A... API key & DB password are rotated/externalized'
+  fallback: N/A (primary Spring Boot application)
+  file_count_tracked: 26
+  git_tracked_files: 26
+- id: PRJ-02
+  name: museum-platform-frontend
+  description: Active multilingual frontend (88 git-tracked files; tsc passes; 38 ESLint errors, 24 dirty status lines incl.
+    3 uncommitted edits and untracked desktop.ini files).
+  category: project
+  source_repo: PRJ-02
+  source_commit: 9267289336fb
+  source_path: D:\reseach\museum-platform\frontend
+  git_remote: https://github.com/helitoo/bao-tang-van-hoa.git
+  git_branch: main
+  git_commit: 9267289336fb
+  git_tracked_file_count: 88
+  license: Project-Owned
+  decision: DIRECT_USE
+  layers:
+  - D
+  activation_conditions: Active Next.js 16 multilingual frontend.
+  dependencies:
+  - Next.js 16.1.6 / TypeScript
+  input_contract: Local pinned Git repository clone / project working tree
+  output_contract: 'Integration role: DIRECT_USE (layers: D)'
+  permissions: read_write_phase_05
+  research_stage:
+  - phase_05_product_integration
+  estimated_context_cost: low
+  validation_rules:
+  - Pinned commit == 9267289336fb
+  - License == Project-Owned
+  fallback: N/A (primary Next.js application)
+  file_count_tracked: 88
+  git_tracked_files: 88
+- id: PRJ-03
+  name: cultural-museum-legacy
+  description: Read-only legacy backend archive (26 non-build files; application.properties sanitized to env vars in APP-07;
+    revoke old key before push — never push) + Oct 2026 Art Evidence Graph blueprint.
+  category: project
+  source_repo: PRJ-03
+  source_commit: UNBORN
+  source_path: D:\reseach\museum-platform\archive\cultural-museum-legacy
+  git_remote: NONE
+  git_branch: UNBORN
+  git_commit: UNBORN
+  git_tracked_file_count: 26
+  license: Project-Owned
+  decision: REFERENCE
+  layers:
+  - D
+  activation_conditions: Read-only historical snapshot (also contains hardcoded AQ.A... key in application.properties — never
+    push).
+  dependencies:
+  - Java / Spring Boot legacy
+  input_contract: Local pinned Git repository clone / project working tree
+  output_contract: 'Integration role: REFERENCE (layers: D)'
+  permissions: read_only_archive
+  research_stage:
+  - reference_only
+  estimated_context_cost: low
+  validation_rules:
+  - Pinned commit == UNBORN
+  - License == Project-Owned
+  - 'BL-07: Do NOT commit/push application.properties until AQ.A... API key & DB password are rotated/externalized'
+  fallback: N/A (read-only archive)
+  file_count_tracked: 26
+  git_tracked_files: 26
+- id: PRJ-04
+  name: museum-git-publish-platform
+  description: Separate Git publish clone (179 git-tracked files; 14 dirty status lines; application.properties already uses
+    env vars); requires human decision on canonical sync workflow before touching.
+  category: project
+  source_repo: PRJ-04
+  source_commit: 895e8ade789c
+  source_path: D:\reseach\museum-git-publish-20261206\platform
+  git_remote: https://github.com/museum-platform-lab/museum-platform.git
+  git_branch: main
+  git_commit: 895e8ade789c
+  git_tracked_file_count: 179
+  license: Project-Owned
+  decision: DEFERRED
+  layers:
+  - D
+  activation_conditions: Separate publish clone; never auto-sync or push without human sign-off.
+  dependencies:
+  - Mixed (backend/frontend/scraper)
+  input_contract: Local pinned Git repository clone / project working tree
+  output_contract: 'Integration role: DEFERRED (layers: D)'
+  permissions: human_approval_only
+  research_stage:
+  - deferred_publish_sync
+  estimated_context_cost: low
+  validation_rules:
+  - Pinned commit == 895e8ade789c
+  - License == Project-Owned
+  fallback: Active working tree D:\reseach\museum-platform
+  file_count_tracked: 179
+  git_tracked_files: 179
+- id: PRJ-05
+  name: museum-git-publish-research
+  description: Separate Git publish clone for museum-research (298 git-tracked files; clean working tree at 5b9fafb); requires
+    human decision before pushing or syncing.
+  category: project
+  source_repo: PRJ-05
+  source_commit: 5b9fafb5ebb7
+  source_path: D:\reseach\museum-git-publish-20261206\research
+  git_remote: https://github.com/museum-platform-lab/museum-research.git
+  git_branch: research/literature-discovery-2026-11-16
+  git_commit: 5b9fafb5ebb7
+  git_tracked_file_count: 298
+  license: Project-Owned
+  decision: DEFERRED
+  layers:
+  - E
+  - F
+  activation_conditions: Separate research publish clone; never auto-sync or push without human sign-off.
+  dependencies:
+  - Research artifacts
+  input_contract: Local pinned Git repository clone / project working tree
+  output_contract: 'Integration role: DEFERRED (layers: E,F)'
+  permissions: human_approval_only
+  research_stage:
+  - deferred_publish_sync
+  estimated_context_cost: low
+  validation_rules:
+  - Pinned commit == 5b9fafb5ebb7
+  - License == Project-Owned
+  fallback: Active working tree D:\reseach\museum-platform\research
+  file_count_tracked: 298
+  git_tracked_files: 298

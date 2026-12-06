@@ -205,6 +205,11 @@ export default function KiokudoStudioPage() {
         setTab('');
         return;
       }
+      if (n === 'portal') {
+        window.location.hash = '#/';
+        setTab('');
+        return;
+      }
       if (n === 'lesson') {
         setTab('lesson');
         if (a) setLessonId(a);
@@ -360,9 +365,9 @@ export default function KiokudoStudioPage() {
     dobaiT0Ref.current = performance.now();
   };
 
-  // Sinh Karesansui & Kintsugi trong tab portal
+  // Sinh Karesansui & Kintsugi trong Home (Cổng văn hóa)
   useEffect(() => {
-    if (tab !== 'portal') return;
+    if (tab !== '' && tab !== 'portal') return;
 
     // Garden
     const g = portalGardenRef.current;
@@ -462,7 +467,19 @@ export default function KiokudoStudioPage() {
       window.location.assign('/ielts');
       return;
     }
+    if (t === 'content') {
+      window.location.assign('/content');
+      return;
+    }
+    if (t === 'grammar') {
+      window.location.assign('/grammar');
+      return;
+    }
     if (['karuta','cards','shodo','kura'].includes(t)) return;
+    if (t === 'portal') {
+      document.getElementById('top')?.scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
     window.location.hash = `#/${t}`;
     setTab(t);
     window.scrollTo(0, 0);
@@ -484,10 +501,11 @@ export default function KiokudoStudioPage() {
       {toastMsg && <div className="toast">{toastMsg}</div>}
 
       {/* ============================================================== */}
-      {/* 1. ROUTE HOME / GATE ("") */}
+      {/* 1. ROUTE HOME (NỐI LIỀN GIAO DIỆN HOME BAN ĐẦU + CỔNG VĂN HÓA HONMARU) */}
       {/* ============================================================== */}
-      {tab === '' && (
+      {(tab === '' || tab === 'portal') && (
         <div>
+          {/* PHẦN HOME BAN ĐẦU */}
           <div className="hd">
             <div>
               <div className="e">Cổng văn hóa</div>
@@ -507,18 +525,13 @@ export default function KiokudoStudioPage() {
             <div className="meta">松尾芭蕉 · MATSUO BASHŌ · 1689</div>
           </div>
 
-          <div style={{ textAlign: "center", marginTop: "28px", display: "flex", gap: "12px", justifyContent: "center", flexWrap: "wrap" }}>
+          <div style={{ textAlign: "center", marginTop: "28px", display: "flex", gap: "12px", justifyContent: "center", flexWrap: "wrap", marginBottom: "40px" }}>
             <button className="btn p" onClick={() => goToTab('portal')}>門 Vào Cổng Văn Hóa Honmaru</button>
             <button className="btn" onClick={() => goToTab('dobai')}>復 Vào Bàn Dò Bài</button>
           </div>
-        </div>
-      )}
 
-      {/* ============================================================== */}
-      {/* 2. ROUTE CỔNG VĂN HÓA (PORTAL) */}
-      {/* ============================================================== */}
-      {tab === 'portal' && (
-        <div className="portal-view">
+          {/* NỐI TIẾP: TOÀN BỘ CỔNG VĂN HÓA HONMARU */}
+          <div className="portal-view">
           <section className="hero-sec" id="top">
             <div className="hero">
               <div>
@@ -620,8 +633,7 @@ export default function KiokudoStudioPage() {
           </section>
 
           <section id="dashboard">
-            <div className="eyebrow rv-item on">本丸 · Honmaru Dashboard</div>
-            <h2 className="rv-item on" style={{ fontFamily: "var(--mincho), serif" }}>Bản doanh <em>trí nhớ</em> của bạn</h2>
+            <div className="eyebrow rv-item on" style={{ marginBottom: "16px" }}>本丸 · Honmaru Dashboard</div>
             <div className="banner rv-item on">
               <svg width="112" height="112" viewBox="0 0 120 120" aria-label="Daruma">
                 <circle cx="60" cy="64" r="50" fill="var(--shu)" />
@@ -639,11 +651,12 @@ export default function KiokudoStudioPage() {
               <button className="go" onClick={() => goToTab('dobai')}><i>稽</i>DRILL NOW</button>
             </div>
             <div className="panel rv-item on">
-              <h3>LỘ TRÌNH HỌC TẬP</h3>
+              <h3>LỘ TRÌNH HỌC TẬP & KHO NỘI DUNG</h3>
               <div className="decks">
                 <div className="tan"><i>復</i><div>Luyện Dò bài<small>Thực hành phản xạ tiếng Nhật</small></div><button className="lnk" onClick={() => goToTab('dobai')}>Bắt đầu</button></div>
                 <div className="tan"><i>文</i><div>Ngữ pháp<small>Học cấu trúc và luyện bài tập</small></div><button className="lnk" onClick={() => goToTab('grammar')}>Mở Grammar</button></div>
                 <div className="tan"><i>英</i><div>IELTS<small>Học và theo dõi bài luyện</small></div><button className="lnk" onClick={() => goToTab('ielts')}>Mở IELTS</button></div>
+                <div className="tan"><i>管</i><div>Quản lý nội dung<small>Tra cứu kho từ vựng & bài tập</small></div><button className="lnk" onClick={() => goToTab('content')}>Mở Kho</button></div>
               </div>
             </div>
           </section>
@@ -652,7 +665,8 @@ export default function KiokudoStudioPage() {
             Bản Doanh Nghệ Thuật Văn Hóa · Chọn các phân hệ phía trên để bắt đầu việc học
           </footer>
         </div>
-      )}
+      </div>
+    )}
 
       {/* ============================================================== */}
       {/* 3. ROUTE BÀN DÒ BÀI (DOBAI) */}

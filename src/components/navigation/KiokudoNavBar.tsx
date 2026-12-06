@@ -7,10 +7,10 @@ import { SystemSwitcher } from './SystemSwitcher';
 
 export const NAV_ITEMS = [
   { href: '/#/', tab: '', kanji: '家', label: 'Home' },
-  { href: '/#/portal', tab: 'portal', kanji: '門', label: 'Cổng Văn Hóa' },
   { href: '/#/dobai', tab: 'dobai', kanji: '復', label: 'Dò bài' },
   { href: '/#/dojo', tab: 'dojo', kanji: '道', label: 'Dojo' },
   { href: '/grammar', tab: 'grammar', kanji: '文', label: 'Grammar' },
+  { href: '/content', tab: 'content', kanji: '管', label: 'Quản lý' },
 ];
 
 /**
@@ -35,8 +35,9 @@ export function KiokudoNavBar() {
   if (isIeltsPath(pathname)) return null;
 
   const isCurrent = (tab: string) => {
-    if (tab === '' && currentHash === '' && pathname === '/') return true;
+    if (tab === '' && (currentHash === '' || currentHash === 'portal') && pathname === '/') return true;
     if (tab === 'grammar' && (pathname?.startsWith('/grammar') || currentHash === 'grammar' || currentHash === 'lesson' || currentHash === 'practice')) return true;
+    if (tab === 'content' && (pathname?.startsWith('/content') || currentHash === 'content')) return true;
     return currentHash === tab;
   };
 

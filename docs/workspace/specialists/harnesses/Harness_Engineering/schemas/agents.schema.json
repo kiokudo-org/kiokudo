@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agents.schema.json",
+  "title": "Agent Manifest",
+  "description": "Schema for agents.json — the live swarm registry.",
+  "type": "object",
+  "required": ["agents"],
+  "properties": {
+    "_comment": { "type": "string" },
+    "_schema": { "type": "object" },
+    "orchestrator": { "$ref": "#/$defs/agent" },
+    "agents": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/agent" }
+    }
+  },
+  "$defs": {
+    "agent": {
+      "type": "object",
+      "required": ["id", "provider", "model", "tier", "role", "status"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "provider": {
+          "type": "string",
+          "enum": ["claude-code", "copilot", "gemini-cli", "cursor", "roo", "cline", "windsurf", "zed", "warp", "opencode", "aider", "goose", "antigravity", "codex", "other"]
+        },
+        "model": { "type": "string", "minLength": 1 },
+        "tier": { "type": "string", "enum": ["heavy", "standard", "fast"] },
+        "role": { "type": "string", "enum": ["orchestrator", "coder", "reviewer", "tester", "entropy", "search"] },
+        "status": { "type": "string", "enum": ["idle", "active", "blocked", "done"] },
+        "feature": { "type": ["string", "null"] },
+        "worktree": { "type": ["string", "null"] },
+        "session_start": { "type": ["string", "null"] },
+        "last_heartbeat": { "type": ["string", "null"] },
+        "session_end": { "type": ["string", "null"] },
+        "notes": { "type": ["string", "null"] }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": true
+}

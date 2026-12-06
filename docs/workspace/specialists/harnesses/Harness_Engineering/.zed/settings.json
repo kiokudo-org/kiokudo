@@ -1,0 +1,66 @@
+{
+  "_comment": "Zed settings for Harness Engineering. AGENTS.md is read natively by Zed (priority 7 in its config file search).",
+  "assistant": {
+    "default_model": {
+      "provider": "anthropic",
+      "model": "claude-sonnet-4-6"
+    },
+    "version": "2"
+  },
+  "context_servers": {
+    "filesystem": {
+      "command": {
+        "path": "npx",
+        "args": ["-y", "@modelcontextprotocol/server-filesystem", "."]
+      }
+    },
+    "git": {
+      "command": {
+        "path": "uvx",
+        "args": ["mcp-server-git", "--repository", "."]
+      }
+    },
+    "memory": {
+      "command": {
+        "path": "npx",
+        "args": ["-y", "@modelcontextprotocol/server-memory"]
+      }
+    },
+    "fetch": {
+      "command": {
+        "path": "npx",
+        "args": ["-y", "@modelcontextprotocol/server-fetch"]
+      }
+    },
+    "sequential-thinking": {
+      "command": {
+        "path": "npx",
+        "args": ["-y", "@modelcontextprotocol/server-sequentialthinking"]
+      }
+    },
+    "playwright": {
+      "command": {
+        "path": "npx",
+        "args": ["-y", "@playwright/mcp"]
+      }
+    },
+    "github": {
+      "command": {
+        "path": "npx",
+        "args": ["-y", "mcp-remote", "https://api.githubcopilot.com/mcp/"]
+      }
+    },
+    "deepwiki": {
+      "command": {
+        "path": "npx",
+        "args": ["-y", "mcp-remote", "https://mcp.deepwiki.com/mcp"]
+      }
+    },
+    "context7": {
+      "command": {
+        "path": "npx",
+        "args": ["-y", "mcp-remote", "https://mcp.context7.com/mcp"]
+      }
+    }
+  }
+}

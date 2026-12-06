@@ -1,0 +1,44 @@
+{
+  "name": "everything-gemini",
+  "version": "4.0.0",
+  "description": "Everything Gemini (everything-gemini) - The Enterprise Agent Operating System, Multi-Agent Orchestrator & Performance Suite for Gemini & Google Antigravity",
+  "main": "bin/everything-gemini",
+  "bin": {
+    "everything-gemini": "bin/everything-gemini",
+    "egemini": "bin/everything-gemini",
+    "eagy": "bin/everything-gemini"
+  },
+  "scripts": {
+    "test": "bash scripts/validate.sh",
+    "validate": "bash scripts/validate.sh",
+    "benchmark": "node bin/everything-gemini test-all",
+    "completion": "node bin/everything-gemini completion",
+    "install:core": "bash scripts/install.sh --profile core",
+    "install:dev": "bash scripts/install.sh --profile developer",
+    "install:full": "bash scripts/install.sh --profile full"
+  },
+  "keywords": [
+    "gemini",
+    "google-gemini",
+    "antigravity",
+    "agy",
+    "ai-agent",
+    "multi-agent",
+    "mcp",
+    "skills",
+    "rules",
+    "hooks",
+    "everything-gemini",
+    "egemini"
+  ],
+  "author": "Everything Antigravity Contributors",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/salmandev/everything-gemini.git"
+  },
+  "homepage": "https://salmandev.github.io/everything-gemini/",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

@@ -1,0 +1,25 @@
+# Aider configuration for Harness Engineering
+# Aider does not auto-read AGENTS.md — it is specified here explicitly.
+
+read:
+  - AGENTS.md
+  - claude-progress.txt
+
+auto-commits: false
+dirty-commits: false
+
+# Preferred model — override with AIDER_MODEL env var for cost-tier routing
+# model: claude-sonnet-4-6          # Standard tier (default)
+# model: claude-haiku-4-5-20251001  # Fast tier — for search/docs tasks
+# model: claude-opus-4-6            # Heavy tier — for architecture only
+
+# Git settings
+attribute-author: false
+attribute-committer: false
+
+# Linting
+lint-cmd:
+  python: "python3 -m py_compile {file}"
+
+# Before committing
+# test-cmd: "pytest -k {test}"
