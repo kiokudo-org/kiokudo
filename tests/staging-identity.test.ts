@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { removeTempDatabaseDirectory } from './temp-database.js';
 import { createDatabaseConnection } from '../src/db/client.js';
 import { validateStagingConfiguration, verifyStagingDatabaseIdentity, LOCAL_REHEARSAL_MARKER } from '../src/db/staging-identity.js';
 
@@ -37,7 +38,7 @@ test('read-only DB marker query rejects wrong, absent or duplicate identity',asy
 });
 
 test('actual Core startup fails before request serving when local staging marker is wrong',async()=>{
-  const {mkdtemp,rm}=await import('node:fs/promises');
+  const {mkdtemp}=await import('node:fs/promises');
   const {tmpdir}=await import('node:os');
   const {join}=await import('node:path');
   const dir=await mkdtemp(join(tmpdir(),'kiokudo-identity-'));
@@ -60,6 +61,6 @@ test('actual Core startup fails before request serving when local staging marker
     } finally {await app.close();}
   }finally{
     for(const key of keys){const old=saved[key];if(old===undefined)delete process.env[key];else process.env[key]=old;}
-    await rm(dir,{recursive:true,force:true});
+    await removeTempDatabaseDirectory(dir);
   }
 });

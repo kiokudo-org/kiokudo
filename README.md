@@ -26,4 +26,13 @@ npm test
 npm run build
 ```
 
+On Windows, test fixture cleanup works around `libsql` 0.5.29 retaining native
+prepared statements after `client.close()` ([upstream issue #228](https://github.com/tursodatabase/libsql-js/issues/228)).
+`npm test` exposes GC only to the test process. After all fixture clients close,
+cleanup collects these statements only when Windows reports `EBUSY`, with at
+most three retries; remaining errors still fail the test. For targeted tests use
+`node --expose-gc --import tsx --test tests/staging-seed.test.ts`.
+Application startup does not enable or force GC. Remove this test workaround
+when the driver provides deterministic statement finalization.
+
 Staging safety: configure `KIOKUDO_DATABASE_SCOPE=staging`, DB URL, verified staging marker, service bearer, and signed single-owner assertion. Migrations are operator-only, not automatically executed, and **production database content must not be modified** for this removal. `contracts/openapi.yaml` documents the retained route surface. `npm run staging:local -- seed ./staging-rehearsal.db` creates isolated historical fixtures to validate data parity, not a flashcard service.

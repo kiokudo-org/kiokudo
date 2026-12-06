@@ -1,10 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join,resolve } from 'node:path';
 import { seedLocalStaging, auditLocalStaging, normalizeDestination } from '../src/db/staging-seed.js';
 import { createDatabaseConnection } from '../src/db/client.js';
+import { removeTempDatabaseDirectory } from './temp-database.js';
 
 test('rejects remote and existing destinations for fixture import',async()=>{
   assert.throws(()=>normalizeDestination('libsql://production.turso.io'),/NEW local/);
@@ -14,7 +15,7 @@ test('rejects remote and existing destinations for fixture import',async()=>{
     const file=join(dir,'local.db');
     await seedLocalStaging(file,resolve('fixtures/legacy-json'));
     await assert.rejects(()=>seedLocalStaging(file,resolve('fixtures/legacy-json')),/overwrite/);
-  }finally{await rm(dir,{recursive:true,force:true});}
+  }finally{await removeTempDatabaseDirectory(dir);}
 });
 
 test('Git JSON rehearsal creates audited SQLite without exposing a flashcard API',async()=>{
@@ -37,5 +38,5 @@ test('Git JSON rehearsal creates audited SQLite without exposing a flashcard API
       const row = await cx.client.execute("SELECT COUNT(*) AS count FROM cards WHERE deck_id = 'fixture_jpd133'");
       assert.equal(Number(row.rows[0].count),256);
     }finally{cx.client.close();}
-  }finally{await rm(dir,{recursive:true,force:true});}
+  }finally{await removeTempDatabaseDirectory(dir);}
 });

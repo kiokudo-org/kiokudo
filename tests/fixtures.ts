@@ -1,7 +1,8 @@
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createDatabaseConnection } from '../src/db/client.js';
+import { removeTempDatabaseDirectory } from './temp-database.js';
 
 export async function setupReviewDb() {
   const dir=await mkdtemp(join(tmpdir(),'kiokudo-review-'));
@@ -46,6 +47,9 @@ export async function setupReviewDb() {
   });
   return {
     ...connection,
-    close:async()=>{connection.client.close();await rm(dir,{recursive:true,force:true});},
+    close:async()=>{
+      connection.client.close();
+      await removeTempDatabaseDirectory(dir);
+    },
   };
 }

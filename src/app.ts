@@ -4,6 +4,7 @@ import { registerGrammarRoutes } from './routes/grammar.js';
 import { registerIeltsReadRoutes } from './routes/ielts.js';
 import { registerIeltsWriteRoutes } from './routes/ielts-writes.js';
 import { registerLearningRoutes } from './routes/learning-writes.js';
+import { registerContentRoutes } from './routes/content.js';
 import { verifyStagingDatabaseIdentity } from './db/staging-identity.js';
 import { verifySingleOwnerRequest } from './auth/single-owner.js';
 
@@ -78,5 +79,6 @@ export function buildApp(options: AppOptions = {}) {
   registerIeltsReadRoutes(app, db);
   registerIeltsWriteRoutes(app, db);
   registerLearningRoutes(app, db);
+  registerContentRoutes(app, db);
   return app;
 }
