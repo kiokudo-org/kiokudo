@@ -61,7 +61,13 @@ export function JapaneseArtBackdrop({
   return (
     <div
       className={`absolute inset-0 overflow-hidden pointer-events-none ${className}`}
-      style={{ zIndex }}
+      style={{
+        position: 'absolute',
+        inset: 0,
+        overflow: 'hidden',
+        pointerEvents: 'none',
+        zIndex,
+      }}
       aria-hidden="true"
     >
       <Image
@@ -78,6 +84,7 @@ export function JapaneseArtBackdrop({
           mixBlendMode: blendMode,
           filter: filterValue,
           willChange: 'opacity',
+          pointerEvents: 'none',
         }}
         priority={priority}
       />

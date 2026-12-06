@@ -21,7 +21,7 @@ test('retained Kiokudo CSS, Culture, Dò bài and visual assets match legacy', (
   // extra switcher styling appended after this stable baseline. Hash the
   // original prefix exactly, instead of incorrectly hashing the entire
   // intentionally extended CSS file.
-  const fullCss = readFileSync('src/app/globals.css','utf8').replace(/\r\n/g, '\n');
+  const fullCss = readFileSync('src/app/globals.css','utf8');
   const marker = '/* NAVBAR SYSTEM SWITCHER · JAPANESE ↔ IELTS */';
   const at = fullCss.indexOf(marker);
   assert.ok(at > 0, 'Original Kiokudo CSS must be followed by isolated switcher rules');
@@ -31,8 +31,7 @@ test('retained Kiokudo CSS, Culture, Dò bài and visual assets match legacy', (
     'Japanese design CSS was modified before the switcher appendix');
   for (const [path, expected] of Object.entries(legacyBlobs)) {
     assert.ok(existsSync(path),`Missing original Kiokudo asset: ${path}`);
-    const raw=readFileSync(path);
-    const actual=gitBlobHash(path.endsWith(".jpg")?raw:Buffer.from(raw.toString("utf8").replace(/\r\n/g,"\n")));
+    const actual=gitBlobHash(readFileSync(path));
     assert.equal(actual,expected,`Design asset changed from legacy: ${path}`);
   }
 });

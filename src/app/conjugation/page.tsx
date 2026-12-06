@@ -14,9 +14,19 @@ import {
   VerbItem,
   EvaluationResult,
 } from '@/lib/conjugation-engine';
+import { useWorkspace } from '@/lib/workspace/WorkspaceProvider';
+import {
+  buildConjugationAIExplanation,
+  type ConjugationAIExplanation,
+} from '@/lib/workspace/rag-agents';
 
 export default function ConjugationPage() {
   const allVerbs = getAllVerbs();
+  const { state: workspaceState, recordConjugationAttempt } = useWorkspace();
+
+  // Trạng thái giải thích AI theo yêu cầu (SPEC-FR-009: chỉ gọi khi người dùng bấm)
+  const [aiExplanation, setAiExplanation] = useState<ConjugationAIExplanation | null>(null);
+  const [aiLoading, setAiLoading] = useState(false);
 
   // Tab chế độ: drill (Luyện điền từ), speed (Lướt nhanh), theory (Cẩm nang Bento)
   const [mode, setMode] = useState<'drill' | 'theory' | 'speed'>('drill');
@@ -103,20 +113,47 @@ export default function ConjugationPage() {
     const result = evaluateConjugation(userInput, currentVerb, targetForm);
     setEvaluation(result);
     setShowGroupHint(true); // Tự động mở nhóm sau khi nộp đáp án để người học đối chiếu
+    setAiExplanation(null);
 
     setScore((prev) => ({
       correct: prev.correct + (result.isCorrect ? 1 : 0),
       total: prev.total + 1,
     }));
 
+    recordConjugationAttempt({
+      verbId: currentVerb.id,
+      verbKanji: currentVerb.kanji,
+      group: currentVerb.group,
+      targetForm,
+      userInput: userInput.trim(),
+      expectedHiragana: result.expectedHiragana,
+      isCorrect: result.isCorrect,
+    });
+
     if (result.isCorrect) {
       japaneseAudio.playSuzuBell();
     }
   };
 
+  const handleRequestAIExplanation = () => {
+    setAiLoading(true);
+    window.setTimeout(() => {
+      const explained = buildConjugationAIExplanation({
+        verb: currentVerb,
+        targetForm,
+        userInput,
+        evaluation,
+        materials: workspaceState.materials,
+      });
+      setAiExplanation(explained);
+      setAiLoading(false);
+    }, 280);
+  };
+
   const handleNextQuestion = () => {
     setUserInput('');
     setEvaluation(null);
+    setAiExplanation(null);
     setShowAnswerHint(false);
     setShowGroupHint(false);
     setCurrentIdx((prev) => (prev + 1) % filteredVerbs.length);
@@ -127,6 +164,7 @@ export default function ConjugationPage() {
     setTargetForm(newForm);
     setUserInput('');
     setEvaluation(null);
+    setAiExplanation(null);
     setShowAnswerHint(false);
   };
 
@@ -837,8 +875,25 @@ export default function ConjugationPage() {
                   </div>
                 )}
 
-                {/* Nút gợi ý: Luyện tiếp thể còn lại của từ này trước khi qua từ mới */}
+                {/* Nút gợi ý: Luyện tiếp thể còn lại của từ này & Giải thích bằng AI (SPEC-FR-009) */}
                 <div style={{ display: 'flex', gap: '0.65rem', marginTop: '0.85rem', flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    onClick={handleRequestAIExplanation}
+                    disabled={aiLoading}
+                    className="btn-washi"
+                    data-testid="conjugation-ai-explain-btn"
+                    style={{
+                      padding: '0.6rem 0.95rem',
+                      fontSize: '0.84rem',
+                      color: '#16253B',
+                      borderColor: '#AF7E36',
+                      background: '#FBF5E8',
+                      fontWeight: 700,
+                    }}
+                  >
+                    {aiLoading ? 'Đang truy xuất nguồn...' : 'Giải thích bằng AI'}
+                  </button>
                   <button
                     type="button"
                     onClick={() => handleSwitchFormForCurrentVerb(targetForm === 'te' ? 'ru' : 'te')}
@@ -866,6 +921,76 @@ export default function ConjugationPage() {
                     Từ tiếp theo →
                   </button>
                 </div>
+              </div>
+            )}
+
+            {/* KHUNG GIẢI THÍCH BẰNG AI THEO YÊU CẦU (SPEC-FR-009) */}
+            {aiExplanation && (
+              <div
+                data-testid="conjugation-ai-panel"
+                style={{
+                  marginTop: '1rem',
+                  padding: '1.15rem 1.25rem',
+                  borderRadius: '10px',
+                  background: '#FAF8F2',
+                  border: '1px solid #DFD9CB',
+                  color: '#1A1918',
+                  fontSize: '0.88rem',
+                  lineHeight: 1.6,
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', marginBottom: '0.65rem', flexWrap: 'wrap' }}>
+                  <strong style={{ fontFamily: 'var(--font-mincho)', fontSize: '1rem', color: '#16253B' }}>
+                    Trợ giảng AI · Giải thích {aiExplanation.verbKanji} ({aiExplanation.targetForm === 'te' ? 'Thể Te' : 'Thể Ru'})
+                  </strong>
+                  <span style={{ fontSize: '0.76rem', color: '#878278' }}>
+                    Mô phỏng Multi-Agent (OQ-05) · Bảo toàn kết quả chấm gốc
+                  </span>
+                </div>
+
+                <div style={{ marginBottom: '0.55rem' }}>
+                  <strong>1. Quy tắc chia:</strong> {aiExplanation.ruleBreakdown}
+                </div>
+                <div style={{ marginBottom: '0.55rem' }}>
+                  <strong>2. Phân tích đáp án của bạn:</strong> {aiExplanation.answerAnalysis}
+                </div>
+                <div style={{ marginBottom: '0.65rem' }}>
+                  <strong>3. Ví dụ ứng dụng:</strong>
+                  <ul style={{ margin: '0.35rem 0 0 1.1rem' }}>
+                    {aiExplanation.examples.map((ex, idx) => (
+                      <li key={idx}>
+                        <span style={{ fontFamily: 'var(--font-mincho)', fontWeight: 700 }}>{ex.ja}</span> — {ex.vi}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {aiExplanation.citations.length > 0 ? (
+                  <div style={{ paddingTop: '0.55rem', borderTop: '1px solid #EBE5D8' }}>
+                    <div style={{ fontWeight: 700, fontSize: '0.82rem', marginBottom: '0.4rem' }}>
+                      4. Nguồn tài liệu đối chiếu trong thư viện:
+                    </div>
+                    {aiExplanation.citations.map((cit, idx) => (
+                      <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', marginBottom: '0.35rem', flexWrap: 'wrap' }}>
+                        <span style={{ fontSize: '0.82rem', color: '#47433E' }}>
+                          {cit.materialTitle} · {cit.locationLabel}
+                        </span>
+                        <Link
+                          href={`/study?material=${cit.materialId}&fragment=${cit.fragmentId}`}
+                          style={{ fontSize: '0.8rem', fontWeight: 700, color: '#9E3223', textDecoration: 'underline' }}
+                        >
+                          Mở nguồn →
+                        </Link>
+                      </div>
+                    ))}
+                  </div>
+                ) : null}
+
+                {aiExplanation.generalKnowledgeNote && (
+                  <div style={{ marginTop: '0.55rem', padding: '0.55rem 0.75rem', background: '#FBF5E8', border: '1px solid #E5CCA0', borderRadius: '6px', fontSize: '0.8rem', color: '#5C3D0E' }}>
+                    <strong>Ghi chú kiến thức chung:</strong> {aiExplanation.generalKnowledgeNote}
+                  </div>
+                )}
               </div>
             )}
 

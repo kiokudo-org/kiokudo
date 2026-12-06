@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 
 const PLAN = [
   'Reading · 1 passage (20 min)',
@@ -74,6 +75,16 @@ export default function AlbionHome() {
             To make a bad situation better. <span className="sub">(cải thiện, làm dịu bớt)</span>
           </p>
           <div className="ctx">Subsidies may ameliorate the effects of rising food prices.</div>
+        </div>
+      </div>
+      <div className="box" style={{ marginTop: 22 }} data-testid="ielts-empty-roadmap">
+        <div className="meta">LỘ TRÌNH IELTS · 4.0 → 7.5 (MỤC TIÊU 1 NĂM · 06/12/2027)</div>
+        <p style={{ margin: '8px 0 12px', fontSize: '.92rem', lineHeight: 1.6 }}>
+          Nội dung lộ trình IELTS hiện đang để trống để bạn tự biên soạn theo tài liệu cá nhân. Chưa có dữ liệu lộ trình mẫu hay band ước lượng tự sinh.
+        </p>
+        <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
+          <Link className="lnk" href="/library?subject=ielts">Thêm tài liệu IELTS vào Thư viện »</Link>
+          <Link className="lnk" href="/import">Nạp mục IELTS vào Kế hoạch tuần »</Link>
         </div>
       </div>
     </>

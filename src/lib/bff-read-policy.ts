@@ -8,10 +8,6 @@ const fixedRoutes = new Set<string>([
   'api/v1/ielts/sessions',
   'api/v1/ielts/vocab',
   'api/v1/ielts/mistakes',
-  'api/v1/content/overview',
-  'api/v1/content/vocab',
-  'api/v1/content/patterns',
-  'api/v1/content/exercises',
 ]);
 
 const idPattern = /^[A-Za-z0-9_-]{1,128}$/;
@@ -19,9 +15,6 @@ const idPattern = /^[A-Za-z0-9_-]{1,128}$/;
 const allowedKeys: Record<string, ReadonlySet<string>> = {
   'api/v1/grammar/practice': new Set(['lessonId', 'limit']),
   'api/v1/ielts/sessions': new Set(['limit']),
-  'api/v1/content/vocab': new Set(['deckId', 'slot', 'q', 'limit', 'offset']),
-  'api/v1/content/patterns': new Set(['lessonId', 'jlpt', 'limit', 'offset']),
-  'api/v1/content/exercises': new Set(['patternId', 'type', 'limit', 'offset']),
 };
 
 function hasControlCharacters(value: string): boolean {
@@ -67,27 +60,8 @@ export function isAllowedReadQuery(route: string, search: string): boolean {
         if (!isLimit(value, max)) return false;
         break;
       }
-      case 'offset':
-        if (!/^(0|[1-9][0-9]{0,5})$/.test(value)) return false;
-        break;
       case 'lessonId':
         if (value !== 'all' && !idPattern.test(value)) return false;
-        break;
-      case 'deckId':
-      case 'patternId':
-        if (!idPattern.test(value)) return false;
-        break;
-      case 'slot':
-        if (!/^(all|[1-9]|1[0-2])$/.test(value)) return false;
-        break;
-      case 'jlpt':
-        if (!/^[Nn][1-5]$/.test(value)) return false;
-        break;
-      case 'type':
-        if (!/^[a-z_]{1,32}$/.test(value)) return false;
-        break;
-      case 'q':
-        if (value.length > 100) return false;
         break;
       default:
         return false;
