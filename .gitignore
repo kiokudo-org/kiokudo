@@ -1,0 +1,9 @@
+desktop.ini
+node_modules/
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
+.next/
+dist/
+coverage/

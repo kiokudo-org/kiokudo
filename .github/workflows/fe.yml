@@ -1,4 +1,4 @@
-name: Kiokudo Web CI
+name: Kiokudo FE CI
 on:
   push:
     branches: [main]
@@ -6,12 +6,15 @@ on:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: fe
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install --no-audit --no-fund
+      - run: npm ci --no-audit --no-fund
       - run: npm run test:phase1
       - run: npm test
       - run: npm run check
@@ -19,43 +22,38 @@ jobs:
 
   cross-repo-staging-smoke:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: fe
     timeout-minutes: 10
     steps:
       - name: Checkout Kiokudo Web
         uses: actions/checkout@v4
-      - name: Checkout Kiokudo Core
-        uses: actions/checkout@v4
-        with:
-          repository: egbertbritannia-cpu/kiokudo-core
-          # Retired-flashcard Core branch pin; keep Web/Core validated against exact commit.
-          ref: f81e6137aa78d4af3225e4a28c5756c78378620a
-          path: kiokudo-core
-          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - name: Install Web dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Install Core dependencies
-        working-directory: kiokudo-core
-        run: npm install --no-audit --no-fund
+        working-directory: be
+        run: npm ci --no-audit --no-fund
       - name: Seed isolated SQLite rehearsal from tracked Git JSON
-        working-directory: kiokudo-core
+        working-directory: be
         run: |
           npm run staging:local -- seed ./staging-smoke.db
           npm run staging:local -- audit ./staging-smoke.db
       - name: Add CI-only Grammar and IELTS fixture records
-        run: python3 scripts/seed-phase4b-smoke.py kiokudo-core/staging-smoke.db
+        run: python3 scripts/seed-phase4b-smoke.py ../be/staging-smoke.db
       - name: Core Phase 01 security tests
-        working-directory: kiokudo-core
+        working-directory: be
         run: npm run test:phase1
       - name: Build Core
-        working-directory: kiokudo-core
+        working-directory: be
         run: npm run build
       - name: Start local Core
+        working-directory: be
         run: |
-          cd kiokudo-core
-          nohup env KIOKUDO_SERVICE_TOKEN='ci-only-service-token-never-production' \
+          nohup env PORT=4000 HOST=127.0.0.1 KIOKUDO_SERVICE_TOKEN='ci-only-service-token-never-production' \
             KIOKUDO_DATABASE_SCOPE=staging \
             KIOKUDO_EXPECTED_STAGING_MARKER=kiokudo-local-json-fixture-not-production-v1 \
             KIOKUDO_DATABASE_URL=file:./staging-smoke.db \
@@ -81,5 +79,5 @@ jobs:
       - name: Log diagnostics on failure
         if: failure()
         run: |
-          tail -n 100 core-staging.log || true
+          tail -n 100 ../core-staging.log || true
           tail -n 100 web-staging.log || true

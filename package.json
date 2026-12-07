@@ -1,0 +1,20 @@
+{
+  "name": "kiokudo",
+  "private": true,
+  "scripts": {
+    "install:all": "npm --prefix be ci && npm --prefix fe ci",
+    "dev": "npm run dev:fe",
+    "dev:be": "npm --prefix be run dev",
+    "dev:fe": "npm --prefix fe run dev",
+    "check": "npm --prefix be run check && npm --prefix fe run check",
+    "test:be": "npm --prefix be test",
+    "test:fe": "npm --prefix fe test",
+    "test": "npm run test:be && npm run test:fe",
+    "build:be": "npm --prefix be run build",
+    "build:fe": "npm --prefix fe run build",
+    "build": "npm run build:be && npm run build:fe"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

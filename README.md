@@ -1,5 +1,24 @@
 # Kiokudo System - Quản trị và Phát triển Phần mềm
 
+## Monorepo
+
+Repo hợp nhất tại `https://github.com/kiokudo-org/kiokudo` gồm `be/` và `fe/`.
+Lịch sử hai repo nguồn được nhập bằng Git subtree, giữ các commit gốc.
+Tài liệu chung ở `blueprint.md`, `AGENTS.md`, `bug/`, `templates/` và `specialists/`.
+
+Yêu cầu Node.js 22 trở lên. Từ thư mục gốc chạy `npm run install:all` để cài
+dependency theo lockfile riêng của BE và FE. Chạy `npm run dev:be` và
+`npm run dev:fe` trong hai terminal. BE mặc định cổng 4000, FE cổng 3000.
+Thiết lập môi trường theo `be/.env.example` và `fe/.env.example` khi cần kết nối
+dịch vụ. Các file môi trường chứa secret được Git ignore.
+
+Chạy `npm run check`, `npm run test:be`, `npm run test:fe`, `npm run build:be`
+và `npm run build:fe` từ thư mục gốc. GitHub Actions nằm trong `.github/workflows/`,
+kiểm tra từng ứng dụng và chạy smoke test bằng BE/FE cùng checkout.
+
+Các lỗi của bản GitHub trước khi gộp được ghi trong
+`bug/BUG-003-github-review-20261207.md`, cần đối chiếu với kết quả kiểm tra sau chuyển.
+
 Hệ sinh thái **Kiokudo** (記奥道) là nền tảng học tiếng Nhật chuyên sâu (kèm phân hệ IELTS Albion), áp dụng mô hình quản lý dự án khép kín chuẩn hóa theo cấu trúc **BA Blueprint & Development Delivery** (tham chiếu từ [WS_01_FU](https://github.com/Pen1112003/WS_01_FU)).
 
 ---
@@ -10,7 +29,7 @@ Kiokudo gồm 2 phân hệ độc lập, giao tiếp qua cơ chế **BFF (Backen
 
 ```text
 ┌─────────────────────────────────────────────────────────────────┐
-│ kiokudo-web (Next.js 15 App Router - Port 3000)                │
+│ fe (Next.js 15 App Router - Port 3000)                │
 │  ├── Japanese Shell (Washi/Sumi Design System)                  │
 │  │    ├── Home & Cổng Văn Hóa Honmaru (/)                       │
 │  │    ├── Dò bài Ôn tập (/review/dobai)                         │
@@ -22,7 +41,7 @@ Kiokudo gồm 2 phân hệ độc lập, giao tiếp qua cơ chế **BFF (Backen
 └────────────────────────────────┬────────────────────────────────┘
                                  │ HTTP GET/POST (Signed Owner JWT)
 ┌────────────────────────────────▼────────────────────────────────┐
-│ kiokudo-core (Fastify 5 + Drizzle ORM - Port 4000)              │
+│ be (Fastify 5 + Drizzle ORM - Port 4000)              │
 │  ├── Single-Owner Security Boundary                             │
 │  ├── Content API (/api/v1/content/*)                            │
 │  ├── Grammar API (/api/v1/grammar/*)                            │
@@ -44,11 +63,11 @@ kikoku-organization/
 │   └── BUG-001-nav-and-fidelity.md
 ├── templates/                     # Mẫu báo cáo nghiệm thu và delivery
 │   └── delivery-report.md
-├── kiokudo-core/                  # Backend service (Fastify + SQLite)
+├── be/                  # Backend service (Fastify + SQLite)
 │   ├── src/                       # Source code BE (routes, db, auth)
 │   ├── tests/                     # White-box & contract tests
 │   └── package.json
-└── kiokudo-web/                   # Frontend service (Next.js 15)
+└── fe/                   # Frontend service (Next.js 15)
     ├── src/                       # Source code FE (app router, components, lib)
     ├── tests/                     # Component, visual fidelity & BFF tests
     └── package.json
@@ -82,15 +101,15 @@ Mọi tính năng mới hoặc chỉnh sửa đều phải đi qua luồng khép
 ## 4. Lệnh chạy và phát triển cục bộ
 
 ### Khởi động môi trường (Local Dev)
-- **Backend (kiokudo-core):**
+- **Backend (be):**
   ```bash
-  cd kiokudo-core
+  cd be
   npm install
   npm run dev          # Chạy Fastify tại http://127.0.0.1:4000
   ```
-- **Frontend (kiokudo-web):**
+- **Frontend (fe):**
   ```bash
-  cd kiokudo-web
+  cd fe
   npm install
   npm run dev          # Chạy Next.js tại http://localhost:3000
   ```
@@ -98,18 +117,18 @@ Mọi tính năng mới hoặc chỉnh sửa đều phải đi qua luồng khép
 ### Kiểm tra chất lượng (Quality Gates)
 - **Typecheck & Linter:**
   ```bash
-  cd kiokudo-core && npm run check
-  cd ../kiokudo-web && npm run check
+  cd be && npm run check
+  cd ../fe && npm run check
   ```
 - **Chạy Test Suite:**
   ```bash
-  cd kiokudo-core && npm test
-  cd ../kiokudo-web && npm test
+  cd be && npm test
+  cd ../fe && npm test
   ```
 
 ---
 
 ## 5. Quy tắc truy nguyên (Traceability Rules)
 
-- Mỗi màn hình UI, mỗi endpoint API, mỗi bảng database đều phải gắn mã `FR-xxx` tương ứng trong [blueprint.md](file:///d:/project/kikoku-organization/blueprint.md).
+- Mỗi màn hình UI, mỗi endpoint API, mỗi bảng database đều phải gắn mã `FR-xxx` tương ứng trong [blueprint.md](./blueprint.md).
 - Khi phát hiện bug, lập file `bug/BUG-###-<slug>.md` ghi nhận nguyên nhân gốc rễ và bằng chứng sửa chữa trước khi đóng bug.

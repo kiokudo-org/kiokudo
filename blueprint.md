@@ -93,7 +93,7 @@ Scenario: Hỏi AI về đoạn tài liệu
 
 ## 4. Mô hình Dữ liệu (SQLite Data Schema)
 
-Cơ sở dữ liệu SQLite trong `kiokudo-core` được quản lý bởi Drizzle ORM gồm các bảng chính:
+Cơ sở dữ liệu SQLite trong `be` được quản lý bởi Drizzle ORM gồm các bảng chính:
 
 1. **`decks`**: Danh mục bộ thẻ học (`fixture_jpd133`, `fixture_n5`).
 2. **`cards`**: Kho thẻ từ vựng (chứa `front`, `reading`, `meaning`, `pitch`, `sentence`, `tags` lưu JSON mảng `[file, theme, slot]`).
@@ -324,7 +324,7 @@ Nếu truy xuất bị lỗi, AI thông báo lỗi nguồn và phân biệt ph�
 
 **SPEC-FR-008 — Dò bài giữ logic hiện tại**
 
-Tham chiếu `kiokudo-web/src/app/review/dobai/page.tsx`. Giữ dò thuận Nhật → Việt, dò nghịch Việt → Nhật, mở đáp án, tự đánh giá nhớ/chưa nhớ, phát âm, hoàn tác, bắt đầu lại, bộ đếm phản xạ và tiến độ theo module hiện tại.
+Tham chiếu `fe/src/app/review/dobai/page.tsx`. Giữ dò thuận Nhật → Việt, dò nghịch Việt → Nhật, mở đáp án, tự đánh giá nhớ/chưa nhớ, phát âm, hoàn tác, bắt đầu lại, bộ đếm phản xạ và tiến độ theo module hiện tại.
 
 Thẻ chưa nhớ được đưa lại vào hàng đợi theo logic hiện có. Dữ liệu đầu vào thay bằng tập từ đã học, các bộ lọc hiện có phải được giới hạn trên tập này. Khi tập rỗng, hiển thị hướng dẫn hoàn thành mục từ vựng trước, phân biệt với hoàn thành một phiên có dữ liệu.
 
@@ -332,7 +332,7 @@ Yêu cầu bàn giao gồm kiểm tra tính nhất quán khi bắt đầu lại/
 
 **SPEC-FR-009 — Chia động từ giữ logic hiện tại và bổ sung AI**
 
-Tham chiếu `kiokudo-web/src/app/conjugation/page.tsx` và `src/lib/conjugation-engine.ts`. Giữ các chế độ điền từ, lướt nhanh, lý thuyết, bộ lọc nhóm, sổ tay, gợi ý và cách nhận đáp án hiện có. Mã hiện tại hỗ trợ thể Te và thể từ điển Ru, không tự mở rộng thành mười thể chỉ dựa vào mô tả cũ.
+Tham chiếu `fe/src/app/conjugation/page.tsx` và `src/lib/conjugation-engine.ts`. Giữ các chế độ điền từ, lướt nhanh, lý thuyết, bộ lọc nhóm, sổ tay, gợi ý và cách nhận đáp án hiện có. Mã hiện tại hỗ trợ thể Te và thể từ điển Ru, không tự mở rộng thành mười thể chỉ dựa vào mô tả cũ.
 
 Thêm nút “Giải thích bằng AI”. Chỉ gọi trợ giúp khi người dùng bấm. AI nhận động từ, nhóm, thể đích, đáp án người dùng và kết quả hiện tại. Phản hồi gồm quy tắc chia, lý do đáp án sai nếu có, ví dụ và nguồn. Với đáp án đúng, giải thích vì sao đúng.
 

@@ -13,7 +13,7 @@ Mọi yêu cầu phức tạp hoặc tính năng mới phải được xử lý 
   - Khám phá nghiệp vụ, xác định rõ bài toán cần giải quyết, tránh làm thừa (YAGNI).
   - Chuẩn hóa yêu cầu thành **Functional Requirements (FR-xxx)** và **Acceptance Criteria (Gherkin style)**.
   - Đặc tả mô hình dữ liệu (Entity/Schema), luồng xử lý và API contract trước khi code.
-  - Duy trì và cập nhật tài liệu trung tâm [blueprint.md](file:///d:/project/kikoku-organization/blueprint.md).
+  - Duy trì và cập nhật tài liệu trung tâm [blueprint.md](./blueprint.md).
 - **Nguyên tắc:** Không giả định mơ hồ. Những điểm chưa rõ phải ghi nhận thành `Open Question` hoặc `Decision`.
 
 ### 1.2. Development Agent (Kỹ sư Phát triển & Bàn giao)
@@ -47,7 +47,7 @@ Blocker: <None | Mô tả vướng mắc cần người dùng chốt>
 ### 3.1. Nguyên tắc kiểm thử nghiêm ngặt
 - **Không bao giờ bịa bằng chứng:** Tuyệt đối không tuyên bố "test pass" nếu chưa thực sự chạy lệnh terminal và kiểm tra kết quả.
 - **Quy trình kiểm tra trước khi hoàn tất:**
-  1. `npm run check` (TypeScript typecheck) ở cả `kiokudo-core` và `kiokudo-web` phải có 0 lỗi.
+  1. `npm run check` (TypeScript typecheck) ở cả `be` và `fe` phải có 0 lỗi.
   2. `npm test` phải chạy thành công cho các module bị ảnh hưởng.
   3. Nếu test fail do mã băm SHA-1 (Fidelity test), phải giải thích rõ nguyên nhân trước khi cập nhật mã băm.
 
