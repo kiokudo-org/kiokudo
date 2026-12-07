@@ -1,0 +1,393 @@
+schema_version: '1.1'
+registry_type: tools
+invocation_standard: python -B -X utf8 <script_path> [args]
+last_verified: '2026-12-06'
+approved_deterministic_tools:
+- id: TOOL-DEDUP
+  name: dedupe_records.py
+  description: Deterministic multi-format record deduplicator for RIS, CSV, and BibTeX scholarly exports (stdlib-only; Windows
+    UTF-8 safe).
+  source_repo: EXT-01
+  source_commit: 28c716696112
+  path: D:\reseach\specialists\research-agent-skills\skills\systematic-review-prisma\scripts\dedupe_records.py
+  runtime: python_stdlib
+  activation_conditions: Stage 3 Corpus Management and Stage 8 Snowballing ingestion (wrapped by dedup_merge_adapter.py for
+    13-col RBL-1 schema & CONFLICTING_DOI guard).
+  dependencies:
+  - Python 3.9+ stdlib
+  input_contract: One or more .ris, .csv, or .bib export files
+  output_contract: Merged screening CSV (-o) + JSON dedup counts summary (--summary)
+  permissions: read_exports_write_corpus
+  research_stage:
+  - stage_03_corpus_management
+  - stage_08_snowballing
+  estimated_context_cost: low
+  validation_rules:
+  - Verified live --help rc=0 on Python 3.13.14
+  - Raw - EC-D == Unique
+  fallback: pandas.drop_duplicates on normalized DOI + title+year
+  status: ready_now
+- id: TOOL-PRISMA
+  name: prisma_flow.py
+  description: Fail-closed PRISMA 2020 flow diagram generator that enforces arithmetic conservation and mandatory search_log
+    provenance (exits 1 on mismatch/unlogged source).
+  source_repo: EXT-01
+  source_commit: 28c716696112
+  path: D:\reseach\specialists\research-agent-skills\skills\systematic-review-prisma\scripts\prisma_flow.py
+  runtime: python_stdlib
+  activation_conditions: Stage 10 PRISMA Reconciliation via prisma_ledger_adapter.py.
+  dependencies:
+  - Python 3.9+ stdlib
+  - optional Graphviz for SVG
+  input_contract: PRISMA count JSON with mandatory search_log entries
+  output_contract: Mermaid or Graphviz DOT diagram + search-strategy table + exit code 0/1/2
+  permissions: read_counts_write_diagram
+  research_stage:
+  - stage_10_prisma
+  estimated_context_cost: low
+  validation_rules:
+  - Verified live --help rc=0
+  - NEVER pass --allow-unlogged
+  fallback: Audited Week 7 PRISMA markdown template (week7_full_content.md#L2350)
+  status: ready_now
+- id: TOOL-CIT-PRIM
+  name: verify_citations.py (Primary)
+  description: Primary multi-registry citation verifier checking BibTeX/DOIs against Crossref, DataCite, OpenAlex, arXiv,
+    and retraction flags.
+  source_repo: EXT-01
+  source_commit: 28c716696112
+  path: D:\reseach\specialists\research-agent-skills\skills\citation-verification\scripts\verify_citations.py
+  runtime: python_stdlib
+  activation_conditions: Stage 9 Evidence Table, Stage 11 RQ Validation, and RBL-5 Manuscript verification.
+  dependencies:
+  - Python 3.9+ stdlib
+  - optional CROSSREF_MAILTO
+  input_contract: BibTeX (.bib) file or --doi list
+  output_contract: Verification report JSON (--json) + stdout + exit code 0/1/2
+  permissions: network_readonly_public_apis
+  research_stage:
+  - stage_09_evidence_extraction
+  - stage_11_rq_validation
+  - rbl_05_manuscript
+  estimated_context_cost: low
+  validation_rules:
+  - Verified live --help rc=0
+  - Must exit 0 with zero unresolved/retracted DOIs
+  fallback: TOOL-CIT-FALLBACK (EXT-02 recipes/03-verify-citations/verify_citations.py)
+  status: ready_now
+- id: TOOL-CIT-IND-EXIST
+  name: verify_papers.py (Independent Verifier)
+  description: Independent 3-layer paper-existence verifier (arXiv -> Crossref -> Semantic Scholar fuzzy title) with 30-day
+    cache and hallucination-rate warning.
+  source_repo: EXT-06
+  source_commit: ae2e4ae49d12
+  path: D:\reseach\specialists\Auto-claude-code-research-in-sleep\tools\verify_papers.py
+  runtime: python_stdlib
+  activation_conditions: Independent verification in Stage 8 Snowballing, Stage 9 Evidence Table, and RBL-5 Manuscript.
+  dependencies:
+  - Python 3.9+ stdlib
+  - optional S2 API key
+  input_contract: papers.json (--input), --arxiv-ids, or --titles-file
+  output_contract: verified.json (--output) with per-paper existence status & hallucination check
+  permissions: network_readonly_public_apis
+  research_stage:
+  - stage_08_snowballing
+  - stage_09_evidence_extraction
+  - rbl_05_manuscript
+  estimated_context_cost: low
+  validation_rules:
+  - Verified live --help rc=0
+  - Standalone read-only invocation ONLY (all 12 ARIS MCPs blocked)
+  fallback: TOOL-CIT-PRIM (EXT-01 verify_citations.py)
+  status: ready_now
+- id: TOOL-CIT-IND-FIELD
+  name: cx_verify.py (Fail-Closed Citation Crosscheck)
+  description: Independent fail-closed deterministic BibTeX field crosschecker comparing local records against web records
+    (MATCH / MINOR / ESCALATE).
+  source_repo: EXT-06
+  source_commit: ae2e4ae49d12
+  path: D:\reseach\specialists\Auto-claude-code-research-in-sleep\skills\citation-crosscheck\scripts\cx_verify.py
+  runtime: python_stdlib
+  activation_conditions: Stage 9 Evidence Table and RBL-5 Manuscript independent field audit.
+  dependencies:
+  - Python 3.9+ stdlib
+  input_contract: cx_A_ourbib.json (--a) + cx_B_web.json (--b) + cx_C_fielddiff.json (--c)
+  output_contract: Fail-closed verdict JSON (--json) with MATCH/MINOR/ESCALATE
+  permissions: read_only_local_json
+  research_stage:
+  - stage_09_evidence_extraction
+  - rbl_05_manuscript
+  estimated_context_cost: low
+  validation_rules:
+  - Verified live --help rc=0
+  - Every ESCALATE item must be resolved against primary publisher page
+  fallback: EXT-10 skills/citation-management/scripts/validate_citations.py
+  status: ready_now
+- id: TOOL-CIT-FALLBACK
+  name: verify_citations.py (Fallback)
+  description: Minimal 151-line stdlib citation existence checker against Crossref and OpenAlex (uses positional sys.argv[1];
+    no argparse/--help flag).
+  source_repo: EXT-02
+  source_commit: 792c9714ec11
+  path: D:\reseach\specialists\lit-review-agent-tools\recipes\03-verify-citations\verify_citations.py
+  runtime: python_stdlib
+  activation_conditions: Fallback citation verification if TOOL-CIT-PRIM fails or times out.
+  dependencies:
+  - Python 3.9+ stdlib
+  input_contract: Positional arg <citations_file.txt> (0 args prints usage & exits 2; do NOT pass --help)
+  output_contract: Stdout CONFIRMED / TITLE MATCH / NOT FOUND / RETRACTED summary + exit 0/1/2
+  permissions: network_readonly_public_apis
+  research_stage:
+  - stage_09_evidence_extraction
+  - rbl_05_manuscript
+  estimated_context_cost: low
+  validation_rules:
+  - Verified live 0-arg usage rc=2 on Python 3.13.14
+  - TITLE MATCH requires manual human confirmation
+  fallback: Manual DOI lookup at https://doi.org/
+  status: ready_now
+- id: TOOL-SEARCH-BASE
+  name: fetch_papers.py (Adapter Base — DO NOT CALL RAW FOR OPENALEX/ARXIV)
+  description: Keyless 6-source stdlib search base (OpenAlex, Crossref, S2, PubMed, Europe PMC, arXiv). MUST be wrapped in
+    Milestone C search_ta_adapter.py to fix L102 ?search= and L288 all:.
+  source_repo: EXT-02
+  source_commit: 792c9714ec11
+  path: D:\reseach\specialists\lit-review-agent-tools\skills\literature-review-tools\scripts\fetch_papers.py
+  runtime: python_stdlib
+  activation_conditions: ONLY via Milestone C search_ta_adapter.py for Stage 1 dry-run calibration & Stage 2 formal export.
+  dependencies:
+  - Python 3.9+ stdlib
+  input_contract: --query, --sources, --max, --from-year, --outdir (wrapped by adapter for Title/Abstract filter)
+  output_contract: results.json + manifest.json (adapter emits 13-col RBL-1 CSV + SHA-256)
+  permissions: wrap_via_search_ta_adapter_only
+  research_stage:
+  - stage_01_protocol_validation
+  - stage_02_literature_search
+  estimated_context_cost: low
+  validation_rules:
+  - Verified live --help rc=0
+  - NEVER invoke raw for OpenAlex (L102 ?search=) or arXiv (L288 all:)
+  fallback: Direct OpenAlex/Crossref/ACL BibTeX HTTP exports via search_ta_adapter.py
+  warning: Upstream L102 uses OpenAlex ?search= and L288 uses arXiv all:; MUST wrap in Milestone C search_ta_adapter.py.
+  status: requires_adapter_milestone_c
+- id: TOOL-OA-RESOLVE
+  name: resolve_oa.py
+  description: Stdlib legal OA PDF resolver querying Unpaywall/arXiv/PMC/OpenAlex OA URLs and validating %PDF- magic bytes.
+  source_repo: EXT-02
+  source_commit: 792c9714ec11
+  path: D:\reseach\specialists\lit-review-agent-tools\skills\literature-review-tools\scripts\resolve_oa.py
+  runtime: python_stdlib
+  activation_conditions: Stage 7 Legal Full-Text Retrieval for V1 INCLUDE and UNSURE records.
+  dependencies:
+  - Python 3.9+ stdlib
+  input_contract: --doi, --from-json, or --from-file + --outdir + optional --email
+  output_contract: Downloaded legal OA PDFs + retrieval status log
+  permissions: network_readonly_legal_oa
+  research_stage:
+  - stage_07_fulltext_v2
+  estimated_context_cost: low
+  validation_rules:
+  - Verified live --help rc=0
+  - Verify %PDF- header; legal OA sources only
+  fallback: Manual publisher/institutional/author-request retrieval
+  status: ready_now
+- id: TOOL-ART-VALIDATOR
+  name: validate_artifact_set.py
+  description: Deterministic stdlib research artifact-set validator verifying file presence, cross-references, and strict
+    gate markers (4/4 unit tests passing).
+  source_repo: EXT-03
+  source_commit: 7be432270686
+  path: D:\reseach\specialists\Academic-Research-Agent-Skill\scripts\validate_artifact_set.py
+  runtime: python_stdlib
+  activation_conditions: Cross-stage artifact completeness validation in Milestone D and SLR Stages 1-12.
+  dependencies:
+  - Python 3.9+ stdlib
+  input_contract: Target artifact root directory + optional --strict-gates
+  output_contract: Validation status report + exit code 0/1
+  permissions: read_only_filesystem
+  research_stage:
+  - all_stages
+  estimated_context_cost: low
+  validation_rules:
+  - Verified live --help rc=0 & test_validate_artifact_set.py 4/4 tests PASS
+  fallback: Project-local verify_gate_runner.py assertions
+  status: ready_now
+- id: TOOL-SEC-SCAN
+  name: security_scan.py (ASDF Stage-1 Scanner)
+  description: Deterministic read-only static security scanner for external Git repositories (requires Git repo root; exits
+    2 on subdirectories; allow >60s on >2,000-file repos).
+  source_repo: EXT-07
+  source_commit: 5975c4ee37f0
+  path: D:\reseach\specialists\awesome-academic-skills\framework\scanner\security_scan.py
+  runtime: python_plus_pyyaml_installed
+  activation_conditions: Mandatory QG-SEC pre-adoption static scan before adding any new external repository, skill, or MCP.
+  dependencies:
+  - Python 3.9+
+  - PyYAML (already installed)
+  input_contract: --repo <local_git_repo_root> [--json] [--self-test]
+  output_contract: 4-band severity triage JSON (Critical/High/Medium/Low/Info)
+  permissions: read_only_filesystem
+  research_stage:
+  - cross_cutting_security
+  estimated_context_cost: low
+  validation_rules:
+  - Verified live --help rc=0, --self-test rc=0, and 6 repo scans
+  - Always follow up with manual line review (scanner does not catch SDK-level bypassPermissions)
+  fallback: Manual static regex + LICENSE audit
+  status: ready_now
+- id: TOOL-CLAIM-FALLBACK
+  name: validate_claim_evidence.py (Fallback)
+  description: Standalone stdlib/Python fallback script checking claim-evidence matrix integrity (completely isolated from
+    blocked scientific_writer API runtime).
+  source_repo: EXT-10
+  source_commit: 9820740d2528
+  path: D:\reseach\specialists\claude-scientific-writer\skills\peer-review\scripts\validate_claim_evidence.py
+  runtime: python_stdlib
+  activation_conditions: Fallback claim-evidence audit in Stage 9, Stage 11, and RBL-5 Manuscript verification.
+  dependencies:
+  - Python 3.10+
+  input_contract: Claim-evidence matrix file + optional -o output
+  output_contract: Validation report + exit code
+  permissions: read_only_filesystem
+  research_stage:
+  - stage_09_evidence_extraction
+  - stage_11_rq_validation
+  - rbl_05_manuscript
+  estimated_context_cost: low
+  validation_rules:
+  - Verified live --help rc=0
+  - NEVER import or invoke scientific_writer/api.py
+  fallback: SK-CLAIM-VERIFY (EXT-03 claim-verify.md) manual audit
+  status: ready_now
+incompatible_or_reference_tools:
+- id: REF-SESSION-CATCHUP
+  name: session-catchup.py (Claude/Codex/OpenCode ONLY — NOT Antigravity)
+  description: Transcript catchup script from planning-with-files; live inspection confirmed 0 mentions of Antigravity/Gemini
+    (parses Claude/Codex/OpenCode stores only) and rejects --help (rc=1).
+  source_repo: EXT-04
+  source_commit: 33994b7ba5cb
+  path: D:\reseach\museum-platform\harnesses\planning-with-files\.agents\skills\planning-with-files\scripts\session-catchup.py
+  activation_conditions: DO NOT activate in Antigravity; superseded by .harness/state/current_state.json + progress.md.
+  dependencies:
+  - Python 3 stdlib
+  input_contract: '[--no-history|--metadata|--replay] [project-path]'
+  output_contract: Claude/Codex/OpenCode unsynced context report
+  permissions: read_only_reference
+  research_stage:
+  - all_stages
+  estimated_context_cost: low
+  validation_rules:
+  - 'Live-tested: 0 mentions of antigravity/gemini; --help rc=1'
+  fallback: CAP-STATE-HANDOFF (.harness/state/current_state.json + progress.md)
+  reason: Not compatible with Antigravity session stores; replaced by .harness/state/current_state.json + progress.md 5-Question
+    Reboot Check.
+  status: reference_only_not_approved
+- id: REF-CHECK-COMPLETE-PS1
+  name: check-complete.ps1 (Backtick-Incompatible with Root task_plan.md)
+  description: PowerShell phase validator from planning-with-files; live test (-Validate on root task_plan.md) failed rc=1
+    because line 218 rejects backticked status tokens.
+  source_repo: EXT-04
+  source_commit: 33994b7ba5cb
+  path: D:\reseach\museum-platform\harnesses\planning-with-files\.agents\skills\planning-with-files\scripts\check-complete.ps1
+  activation_conditions: DO NOT activate over root task_plan.md; Milestone C .harness/router.py reads current_state.json.
+  dependencies:
+  - Windows PowerShell 5.1
+  input_contract: -PlanFile <path> [-Validate|-PhaseCounts|-Gate]
+  output_contract: Phase completion status or exit 1 on backticked status tokens
+  permissions: read_only_reference
+  research_stage:
+  - all_stages
+  estimated_context_cost: low
+  validation_rules:
+  - 'Live-tested: check-complete.ps1 -Validate exits 1 on root task_plan.md'
+  fallback: Milestone C .harness/router.py reading current_state.json
+  reason: Does not parse existing root task_plan.md without altering backtick formatting; replaced by Milestone C .harness/router.py
+    reading current_state.json.
+  status: reference_only_not_approved
+blocked_mcps_hooks_and_installers:
+- id: BLOCKED-CSW-API
+  description: Blocked EXT-10 Claude Agent SDK runtime defaulting to unrestricted bypassPermissions.
+  source_repo: EXT-10
+  source_commit: 9820740d2528
+  path: D:\reseach\specialists\claude-scientific-writer\scientific_writer\api.py
+  activation_conditions: NEVER activate.
+  dependencies:
+  - claude_agent_sdk (blocked)
+  input_contract: N/A (blocked)
+  output_contract: N/A (blocked)
+  permissions: blocked
+  research_stage:
+  - cross_cutting_security
+  estimated_context_cost: low
+  validation_rules:
+  - api.py#L43,L72,L238 defaults to permission_mode='bypassPermissions'
+  fallback: TOOL-CLAIM-FALLBACK standalone script only
+  reason: Defaults to permission_mode='bypassPermissions' (L43, L72, L238) and locked to Anthropic claude_agent_sdk (L11).
+- id: BLOCKED-ARIS-MCPS
+  description: Blocked all 12 external ARIS MCP bridges and shell=True experiment queue manager.
+  source_repo: EXT-06
+  source_commit: ae2e4ae49d12
+  paths:
+  - D:\reseach\specialists\Auto-claude-code-research-in-sleep\mcp-servers
+  - D:\reseach\specialists\Auto-claude-code-research-in-sleep\skills\experiment-queue\scripts\queue_manager.py
+  activation_conditions: NEVER activate.
+  dependencies:
+  - External messaging/CLI bridges (blocked)
+  input_contract: N/A (blocked)
+  output_contract: N/A (blocked)
+  permissions: blocked
+  research_stage:
+  - cross_cutting_security
+  estimated_context_cost: low
+  validation_rules:
+  - All 12 mcp-servers/* and queue_manager.py#L106 shell=True remain disabled
+  fallback: Native Antigravity subagents + TOOL-CIT-IND-EXIST / TOOL-CIT-IND-FIELD only
+  reason: Blocks all 12 external ARIS MCP bridges (antigravity-exec, claude-review, codex-exec, codex-image2, cursor-exec
+    [--trust headless CLI where L171 notes --mode ask cannot block writes], feishu-bridge, gemini-review, grok-exec, llm-chat,
+    manual-review, minimax-chat, model-worker) and queue_manager.py#L106 subprocess shell=True.
+- id: BLOCKED-REMOTE-INSTALLERS
+  description: Blocked remote PowerShell download-and-execute installers (irm|iex).
+  source_repo: EXT-01
+  source_commit: 28c716696112
+  source_repos:
+  - EXT-01
+  - EXT-17
+  paths:
+  - D:\reseach\specialists\research-agent-skills\install.ps1
+  - D:\reseach\museum-platform\harnesses\OpenSpec\scripts\binary\install.ps1
+  activation_conditions: NEVER execute.
+  dependencies:
+  - Remote PowerShell execution (blocked)
+  input_contract: N/A (blocked)
+  output_contract: N/A (blocked)
+  permissions: blocked
+  research_stage:
+  - cross_cutting_security
+  estimated_context_cost: low
+  validation_rules:
+  - Run only inspected scripts from pinned local Git commits
+  fallback: Direct local Python invocation from pinned clone
+  reason: Remote download-and-execute (irm|iex) patterns prohibited; run inspected pinned local clones only.
+- id: BLOCKED-EXTERNAL-HOOKS
+  description: Blocked competing external hooks.json / bash / python3 hook bundles across EXT-04, EXT-18, EXT-19, EXT-21.
+  source_repo: EXT-21
+  source_commit: 49acad42893e
+  source_repos:
+  - EXT-04
+  - EXT-18
+  - EXT-19
+  - EXT-21
+  activation_conditions: NEVER install or activate.
+  dependencies:
+  - Bash / python3 / Claude Code hooks (blocked)
+  input_contract: N/A (blocked)
+  output_contract: N/A (blocked)
+  permissions: blocked
+  research_stage:
+  - cross_cutting_security
+  estimated_context_cost: low
+  validation_rules:
+  - Zero external hooks active; EXT-04 hooks/codex-hooks.json flagged 8 Critical hits
+  fallback: Project-local .harness/adapters/verify_gate_runner.py
+  reason: Competing hooks.json bundles (EXT-04 hooks/codex-hooks.json flagged 8 Critical hits in security_scan.py; EXT-18/19
+    lack licenses & use Linux python3/Claude guards; EXT-21 uses bash-only hooks).

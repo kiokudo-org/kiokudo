@@ -1,0 +1,115 @@
+{
+  "schema_version": "1.1",
+  "updated_at_utc": "2026-12-06T11:35:00Z",
+  "project_id": "museum-platform-paper1",
+  "project_root": "D:\\reseach\\museum-platform",
+  "canonical_specialists_root": "D:\\reseach\\specialists",
+  "canonical_harnesses_root": "D:\\reseach\\museum-platform\\harnesses",
+  "research_mode": "solo_researcher",
+  "independent_human_review": "NOT_MET (solo researcher)",
+  "active_focus": "Text-first, evidence-grounded Vietnamese museum RAG (GraphRAG/KG deferred to comparison/future work)",
+  "paper1_rq_status": "UNLOCKED (awaiting formal multi-source Title/Abstract SLR & RBL-2 validation)",
+  "protocol_version": "v1.0-draft-unlocked",
+  "protocol_sha256": null,
+  "data_version": "dec04-openalex-v0-failed-pilot (immutable archival trace)",
+  "approved_decisions_grill_me": {
+    "APP-01": "APPROVED: Minimal Python stdlib + sqlite3/pyyaml .harness/ control plane, zero new pip installs now",
+    "APP-02": "APPROVED & EXECUTED: Consolidated specialists to canonical D:\\reseach\\specialists; deleted duplicate museum-platform\\specialists (408.35 MB)",
+    "APP-03": {
+      "formal_databases": [
+        "openalex_ta",
+        "acl_anthology_bib",
+        "crossref",
+        "semanticscholar"
+      ],
+      "watchlist_sources": [
+        "arxiv_ta"
+      ],
+      "s2_api_key_env": "S2_API_KEY",
+      "s2_delay_fallback": "Dry-run on 3 keyless sources first; may lock on 3 sources if S2 key approval is delayed",
+      "date_window_ic_y": "2016-01-01..protocol_v1_lock_date_2026-12",
+      "nov_59_notes_rule": "Only papers retrieved via formal DBs or 1-round snowballing enter official PRISMA; remaining papers stay in RBL-2 counter-evidence/watchlist"
+    },
+    "APP-04": {
+      "v1_screening_policy": "<=400 unique records: bounded AI evidence-span drafts (after QG-04 pilot pass) + human batch review; >400 unique records: isolated .venv ASReview active-learning ranking",
+      "drop_qwen35_4b": true
+    },
+    "APP-05": "DEFERRED: Leave D:\\reseach\\museum-git-publish-20261206\\{platform,research} untouched; never auto git push",
+    "APP-06": "DEFERRED_UNTIL_PHASE_4_OR_V2: 3 .gdoc offline exports, ViCH-QA HF gated access, and P033/P052/P090 full texts",
+    "APP-07": "APPROVED & EXECUTED_LOCAL: Sanitized application.properties in backend/ & archive/ to ${SPRING_DATASOURCE_PASSWORD} & ${SPRING_AI_OPENAI_API_KEY} + updated backend/.gitignore; user to manually revoke old AQ.A... key on Google"
+  },
+  "harness_milestone": {
+    "milestone_a_audit": "COMPLETED",
+    "milestone_b_architecture": "COMPLETED",
+    "approval_gate_before_c": "APPROVED_BY_HUMAN_2026-12-06",
+    "milestone_c_minimal_harness": "COMPLETED",
+    "milestone_d_smoke_testing": "COMPLETED_WITH_MILESTONE_C",
+    "milestone_e_slr_pilot_integration": "IN_PROGRESS_STAGE_01_AWAITING_QG01_HUMAN_LOCK",
+    "milestone_f_research_execution": "BLOCKED_ON_GATES"
+  },
+  "active_stage": "stage_01_protocol_validation",
+  "active_task_id": "T-01-protocol-v1-draft",
+  "tasks": [
+    {
+      "task_id": "T-00-milestone-c-harness",
+      "stage": "harness_bootstrap",
+      "status": "completed",
+      "dependencies": [],
+      "input_artifacts": [
+        "ART-WEEK7-RBL",
+        "ART-AGENTS-ROOT"
+      ],
+      "output_artifacts": [
+        ".harness/router.py",
+        ".harness/state/slr_ledger.sqlite",
+        ".harness/adapters/"
+      ],
+      "responsible_agent": "orchestrator-core",
+      "responsible_human_reviewer": "researcher (solo)",
+      "quality_gate": "QG-SEC",
+      "validation_status": "passed",
+      "blockers": [],
+      "last_successful_checkpoint": "2026-12-06:milestone-c-smoke-tests-passed",
+      "next_action": "None (Milestone C complete)",
+      "approval_required": false
+    },
+    {
+      "task_id": "T-01-protocol-v1-draft",
+      "stage": "stage_01_protocol_validation",
+      "status": "awaiting_human_approval",
+      "dependencies": [
+        "T-00-milestone-c-harness"
+      ],
+      "input_artifacts": [
+        "ART-WEEK7-RBL",
+        "ART-DEC-SCOPE",
+        "ART-NOV-DECISIONS"
+      ],
+      "output_artifacts": [
+        "research/slr-v1/protocol/review-protocol.md",
+        "research/slr-v1/protocol/ie_criteria.md",
+        "research/slr-v1/protocol/search-strings.md",
+        "research/slr-v1/protocol/calibration_report.json",
+        "research/slr-v1/protocol/run_calibration.py"
+      ],
+      "responsible_agent": "slr-methodologist",
+      "responsible_human_reviewer": "researcher (solo)",
+      "quality_gate": "QG-01",
+      "validation_status": "calibrated_awaiting_qg01_human_lock",
+      "blockers": [
+        "QG-01_MANDATORY_HUMAN_PROTOCOL_LOCK"
+      ],
+      "last_successful_checkpoint": "2026-12-06:stage1-protocol-v1-draft-and-keyless-calibration-complete",
+      "next_action": "Human Researcher reviews research/slr-v1/protocol/* (1,925 unique records, 14/14 core recall, 13/15 watchlist recall) and approves Protocol v1.0 Lock (QG-01, optionally adding S2_API_KEY) before Stage 2 formal export",
+      "approval_required": true
+    }
+  ],
+  "verified_immutable_digests": {
+    "scraper/crawled_artifacts_production.csv": "44416c559675be23fb0fce91e12f1fff542bccac553dc1a26e5875843e466c90",
+    "research/week6-v1-2026-12-04/pilot-openalex/01_all_records.csv": "0da937b32c106ba6579ac6f5e8e582fe5f55c9c415c75cf7fe65686e8a7be5a1",
+    "research/slr-history/week6-paper1-closeout-2026-11-22.zip": "54d63bb8a7a8fefdd22c3470f5fe2f5d312da4274e2a26af070fc54999a4c562",
+    "D:\\reseach\\specialists\\week7_full_content.md": "b19d50facd2759a6a8a334a23db137190e94bfc445a048bd7edd01ca767b0d3e",
+    "D:\\reseach\\specialists\\week6_full.html": "45d78bea164061748902b8ef905d66bee68c11ea47f098e9b2065539f9661376",
+    "D:\\reseach\\specialists\\week7_full.html": "686cf23b33f9908bf10c7bb306e5a3813b2221063f72b638fb358cdbc37167a7"
+  }
+}

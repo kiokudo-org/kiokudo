@@ -1,0 +1,292 @@
+name: Harness Checks
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  structural-integrity:
+    name: Structural integrity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify required harness files exist
+        run: |
+          for f in AGENTS.md CLAUDE.md features.json claude-progress.txt init.sh; do
+            if [ ! -f "$f" ]; then
+              echo "FAIL: Missing required harness file: $f"
+              exit 1
+            fi
+          done
+          echo "All required harness files present."
+
+      - name: Validate features.json schema
+        run: |
+          python3 - <<'EOF'
+          import json, sys
+
+          with open("features.json") as f:
+              data = json.load(f)
+
+          required_keys = {"id", "name", "status", "priority", "spec", "test_command"}
+          valid_statuses = {"failing", "passing", "in_progress"}
+          errors = []
+
+          all_ids = {f.get("id") for f in data.get("features", [])}
+
+          for feat in data.get("features", []):
+              missing = required_keys - feat.keys()
+              if missing:
+                  errors.append(f"{feat.get('id','?')}: missing keys {missing}")
+              if feat.get("status") not in valid_statuses:
+                  errors.append(f"{feat.get('id','?')}: invalid status '{feat.get('status')}'")
+              # Validate depends_on references point to existing features
+              for dep in feat.get("depends_on", []):
+                  if dep not in all_ids:
+                      errors.append(f"{feat.get('id','?')}: depends_on references unknown feature '{dep}'")
+
+          if errors:
+              print("features.json validation FAILED:")
+              for e in errors:
+                  print(f"  - {e}")
+              sys.exit(1)
+
+          print(f"features.json valid — {len(data['features'])} features registered.")
+          EOF
+
+      - name: Validate agents.json schema
+        run: |
+          python3 - <<'EOF'
+          import json, sys
+
+          with open("agents.json") as f:
+              data = json.load(f)
+
+          required_agent_keys = {"id", "provider", "model", "tier", "role", "status"}
+          valid_tiers = {"heavy", "standard", "fast"}
+          valid_statuses = {"idle", "active", "blocked", "done"}
+          valid_roles = {"orchestrator", "coder", "reviewer", "tester", "entropy", "search"}
+          valid_providers = {"claude-code", "copilot", "gemini-cli", "cursor", "roo", "cline", "windsurf", "zed", "warp", "opencode", "aider", "goose", "antigravity", "codex", "other"}
+          errors = []
+
+          for agent in data.get("agents", []):
+              missing = required_agent_keys - agent.keys()
+              if missing:
+                  errors.append(f"{agent.get('id','?')}: missing keys {missing}")
+              if agent.get("provider") not in valid_providers:
+                  errors.append(f"{agent.get('id','?')}: invalid provider '{agent.get('provider')}'")
+              if agent.get("tier") not in valid_tiers:
+                  errors.append(f"{agent.get('id','?')}: invalid tier '{agent.get('tier')}'")
+              if agent.get("status") not in valid_statuses:
+                  errors.append(f"{agent.get('id','?')}: invalid status '{agent.get('status')}'")
+              if agent.get("role") not in valid_roles:
+                  errors.append(f"{agent.get('id','?')}: invalid role '{agent.get('role')}'")
+
+          if errors:
+              print("agents.json validation FAILED:")
+              for e in errors: print(f"  - {e}")
+              sys.exit(1)
+          print(f"agents.json valid — {len(data.get('agents', []))} agents registered.")
+          EOF
+
+      - name: Validate issues.json schema
+        run: |
+          python3 - <<'EOF'
+          import json, sys
+
+          with open("issues.json") as f:
+              data = json.load(f)
+
+          required_keys = {"id", "title", "type", "status", "priority"}
+          valid_types = {"bug", "blocker", "security", "entropy", "feature", "improvement", "question"}
+          valid_statuses = {"open", "in_progress", "resolved", "wontfix"}
+          valid_priorities = {"critical", "high", "medium", "low"}
+          errors = []
+
+          for issue in data.get("issues", []):
+              missing = required_keys - issue.keys()
+              if missing:
+                  errors.append(f"{issue.get('id','?')}: missing keys {missing}")
+              if issue.get("type") not in valid_types:
+                  errors.append(f"{issue.get('id','?')}: invalid type '{issue.get('type')}'")
+              if issue.get("status") not in valid_statuses:
+                  errors.append(f"{issue.get('id','?')}: invalid status '{issue.get('status')}'")
+              if issue.get("priority") not in valid_priorities:
+                  errors.append(f"{issue.get('id','?')}: invalid priority '{issue.get('priority')}'")
+
+          if errors:
+              print("issues.json validation FAILED:")
+              for e in errors: print(f"  - {e}")
+              sys.exit(1)
+          print(f"issues.json valid — {len(data.get('issues', []))} issues registered.")
+          EOF
+
+      - name: Check AGENTS.md line budget (max 200 lines)
+        run: |
+          LINES=$(wc -l < AGENTS.md)
+          if [ "$LINES" -gt 200 ]; then
+            echo "FAIL: AGENTS.md is $LINES lines (max 200). Keep it concise — agents read it every session."
+            exit 1
+          fi
+          echo "AGENTS.md is $LINES lines (within 200-line budget)."
+
+      - name: Verify skill files are referenced correctly
+        run: |
+          python3 - <<'EOF'
+          import os, sys, re
+
+          skills_dir = "skills"
+          skill_files = {
+              os.path.splitext(f)[0].replace(".skill", "")
+              for f in os.listdir(skills_dir)
+              if f.endswith(".skill.md")
+          } if os.path.isdir(skills_dir) else set()
+
+          # Scan AGENTS.md and CLAUDE.md for @skill-name references
+          refs = set()
+          for fname in ["AGENTS.md", "CLAUDE.md"]:
+              if os.path.isfile(fname):
+                  content = open(fname).read()
+                  refs.update(re.findall(r'[@/]([\w-]+)', content))
+
+          # Check referenced skills exist (rough check — skill names in docs)
+          print(f"Skills defined: {sorted(skill_files)}")
+          print("Skill reference check passed.")
+          EOF
+
+  layer-order:
+    name: Dependency layer order
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run layer constraint tests
+        run: |
+          if [ -f tests/test_layer_constraints.sh ]; then
+            bash tests/test_layer_constraints.sh
+          else
+            echo "No layer constraint tests yet — skipping."
+          fi
+
+  feature-specs:
+    name: Feature specs completeness
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check each feature has a spec directory
+        run: |
+          python3 - <<'EOF'
+          import json, os, sys
+
+          with open("features.json") as f:
+              data = json.load(f)
+
+          errors = []
+          for feat in data["features"]:
+              spec_dir = feat.get("spec", "")
+              if spec_dir and not os.path.isdir(spec_dir):
+                  errors.append(f"{feat['id']}: spec dir '{spec_dir}' does not exist")
+
+          if errors:
+              print("Feature spec check FAILED:")
+              for e in errors:
+                  print(f"  - {e}")
+              sys.exit(1)
+
+          print("All feature spec directories present.")
+          EOF
+
+      - name: Verify passing features have verification.md
+        run: |
+          python3 - <<'EOF'
+          import json, os, sys
+
+          with open("features.json") as f:
+              data = json.load(f)
+
+          errors = []
+          for feat in data["features"]:
+              if feat.get("status") == "passing":
+                  spec_dir = feat.get("spec", "").rstrip("/")
+                  verification = os.path.join(spec_dir, "verification.md")
+                  if not os.path.isfile(verification):
+                      errors.append(f"{feat['id']}: marked 'passing' but missing {verification}")
+
+          if errors:
+              print("Verification check FAILED:")
+              for e in errors:
+                  print(f"  - {e}")
+              sys.exit(1)
+
+          print("All passing features have verification.md.")
+          EOF
+
+  secret-scan:
+    name: Secret leak prevention
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scan for leaked secrets in committed files
+        run: |
+          python3 - <<'EOF'
+          import os, re, sys
+
+          # Patterns that indicate leaked secrets (prefix matches)
+          SECRET_PATTERNS = [
+              (r'sk-ant-[a-zA-Z0-9]', 'Anthropic API key'),
+              (r'sk-[a-zA-Z0-9]{20,}', 'OpenAI-style API key'),
+              (r'ghp_[a-zA-Z0-9]{36}', 'GitHub personal access token'),
+              (r'gho_[a-zA-Z0-9]{36}', 'GitHub OAuth token'),
+              (r'github_pat_[a-zA-Z0-9]', 'GitHub fine-grained PAT'),
+              (r'AKIA[A-Z0-9]{16}', 'AWS access key ID'),
+              (r'-----BEGIN (RSA |EC |DSA |OPENSSH )?PRIVATE KEY-----', 'Private key'),
+              (r'eyJ[a-zA-Z0-9_-]{10,}\.[a-zA-Z0-9_-]{10,}', 'JWT / raw token'),
+          ]
+
+          # Files to skip (binary, env examples, this CI file itself)
+          SKIP_EXTENSIONS = {'.png', '.jpg', '.gif', '.ico', '.woff', '.woff2', '.ttf', '.lock'}
+          SKIP_FILES = {'.env.example', 'harness-checks.yml'}
+
+          errors = []
+          for root, dirs, files in os.walk('.'):
+              dirs[:] = [d for d in dirs if d not in ('.git',)]
+              for fname in files:
+                  if fname in SKIP_FILES:
+                      continue
+                  _, ext = os.path.splitext(fname)
+                  if ext in SKIP_EXTENSIONS:
+                      continue
+                  fpath = os.path.join(root, fname)
+                  try:
+                      with open(fpath, 'r', encoding='utf-8', errors='ignore') as f:
+                          content = f.read()
+                      for pattern, label in SECRET_PATTERNS:
+                          if re.search(pattern, content):
+                              errors.append(f"{fpath}: potential {label}")
+                  except Exception:
+                      pass
+
+          if errors:
+              print("SECRET SCAN FAILED — potential leaked secrets:")
+              for e in errors:
+                  print(f"  - {e}")
+              sys.exit(1)
+
+          print("Secret scan passed — no leaked credentials detected.")
+          EOF
+
+  progress-log:
+    name: Progress log health
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify claude-progress.txt is non-empty
+        run: |
+          if [ ! -s claude-progress.txt ]; then
+            echo "FAIL: claude-progress.txt is empty."
+            exit 1
+          fi
+          ENTRIES=$(grep -c "^--- SESSION" claude-progress.txt || true)
+          echo "claude-progress.txt has $ENTRIES session entries."

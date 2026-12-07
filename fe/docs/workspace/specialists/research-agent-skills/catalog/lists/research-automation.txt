@@ -1,0 +1,9 @@
+ara-compiler
+ara-research-manager
+ara-rigor-reviewer
+arbor
+autoresearch
+autoskill
+pi-agent
+research-agent-skills
+research-skill-creator

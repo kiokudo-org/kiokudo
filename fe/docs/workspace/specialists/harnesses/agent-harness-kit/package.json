@@ -1,0 +1,41 @@
+{
+  "name": "agent-harness-kit",
+  "version": "3.0.0",
+  "description": "Design, generate and check a tailored harness (AGENTS.md, CLAUDE.md, skills, verification and approval rules) for AI coding agents such as Codex, Claude Code and Cursor.",
+  "type": "module",
+  "bin": {
+    "agent-harness": "./bin/agent-harness.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "templates",
+    "skills",
+    "schema"
+  ],
+  "scripts": {
+    "test": "node --test tests/engine.test.mjs tests/build.test.mjs tests/check.test.mjs tests/cli.test.mjs tests/interview.test.mjs tests/spec.test.mjs tests/examples.test.mjs tests/docs.test.mjs",
+    "examples": "node scripts/examples.mjs",
+    "check": "node bin/agent-harness.mjs check ."
+  },
+  "keywords": [
+    "ai-agent",
+    "harness-engineering",
+    "agents-md",
+    "claude-code",
+    "codex",
+    "cursor",
+    "agent-skills",
+    "context-engineering"
+  ],
+  "author": "RolePlayingTech (MUMRO Academy, https://academy.mumro.io)",
+  "license": "MIT",
+  "homepage": "https://github.com/RolePlayingTech/agent-harness-kit#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/RolePlayingTech/agent-harness-kit.git"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

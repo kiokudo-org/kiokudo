@@ -1,0 +1,56 @@
+{
+    "project_name": "project_name",
+    "project_style": ["structured", "exploratory"],
+    "project_language": ["python", "julia", "both"],
+    "repo_name": "{{ cookiecutter.project_name.lower().replace(' ', '_') }}",
+    "module_name": "{{ cookiecutter.project_name.lower().replace(' ', '_').replace('-', '_') }}",
+    "author_name": "Wenjie Xu",
+    "author_email": "wenjie.xu.cn@outlook.com",
+    "description": "A short description of the project.",
+    "python_version_number": "3.13",
+    "dataset_storage": [
+        {"none": "none"},
+        {"azure": {"container": "container-name"}},
+        {"s3": {"bucket": "bucket-name", "aws_profile": "default"}},
+        {"gcs": {"bucket": "bucket-name"}}
+    ],
+    "environment_manager": [
+        "uv",
+        "conda",
+        "none"
+    ],
+    "dependency_file": [
+        "pyproject.toml",
+        "requirements.txt",
+        "environment.yml"
+    ],
+    "pydata_packages": [
+        "basic",
+        "none"
+    ],
+    "include_code_scaffold": ["Yes", "No"],
+    "notebook": [
+        "jupyterlab",
+        "marimo",
+        "none"
+    ],
+    "testing_framework": [
+        "pytest",
+        "unittest",
+        "none"
+    ],
+    "linting_and_formatting": [
+        "ruff",
+        "flake8+black+isort"
+    ],
+    "open_source_license": [
+        "MIT license",
+        "BSD license",
+        "ISC license",
+        "Apache Software License 2.0",
+        "GNU General Public License v3",
+        "No license file"],
+    "docs": ["none", "mkdocs"],
+    "agent_guidance": ["openai", "claude", "both"],
+    "custom_config": ""
+}

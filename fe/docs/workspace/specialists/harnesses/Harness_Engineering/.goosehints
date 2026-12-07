@@ -1,0 +1,25 @@
+# Harness Engineering — Goose Hints
+
+AGENTS.md is the primary spec for this project. Read it first every session.
+
+## Session loop
+1. bash init.sh
+2. tail -30 claude-progress.txt
+3. Parse features.json — pick highest-priority failing feature
+4. Check agents.json — register as active, claim the feature
+5. Implement exactly one feature
+6. Run tests (focused, not full suite), run linter
+7. Update features.json, issues.json, agents.json
+8. Append to claude-progress.txt
+9. Commit everything cleanly
+
+## Hard limits
+- One feature per session
+- No WIP on main
+- Types → Config → Repo → Service → Runtime → UI (never import downward)
+- Blocked: rm, del, rmdir, kill, sudo, &&, ||
+- Critical/security issues → open GitHub Issue immediately and stop
+
+## Goose extensions used
+See ~/.config/goose/config.yaml for MCP extensions:
+filesystem, git, github, memory, playwright, deepwiki, context7, sequential-thinking

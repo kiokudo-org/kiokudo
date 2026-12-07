@@ -1,0 +1,32 @@
+---
+title: Integration test plan
+tracks:
+  - <RUNNER_CONFIG_AND_TEST_INFRASTRUCTURE>
+last_reviewed: <DATE>
+---
+
+# Integration test plan
+
+<!--
+Never list the covered scenarios: the describe()/it() titles of the test
+files are their source of truth. Document what the code cannot tell.
+Target 20-50 lines, bullets. Do not restate the runner config.
+-->
+
+## Scope
+
+- Several modules assembled in one process, real I/O against local dependencies (ephemeral DB, network-level mocks, temporary filesystem). Unit tests live next to the code; full-system scenarios are in [e2e-tests.md](./e2e-tests.md).
+- <project-specific boundary>
+
+## Stack
+
+- <framework, test environment, core mocks / fixtures — with the *why* of a non-obvious choice>
+
+## Conventions
+
+- <where the tests live and how they are found>
+- <shared fixtures, cleanup, rules that protect shared state>
+
+## Known gaps
+
+- ⚠️ **<what is not tested>** (spec [<name>](../spec/<name>.md)) — <reason, priority>

@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "features.schema.json",
+  "title": "Feature Registry",
+  "description": "Schema for features.json — the harness feature backlog.",
+  "type": "object",
+  "required": ["features"],
+  "properties": {
+    "_comment": { "type": "string" },
+    "_schema": { "type": "object" },
+    "features": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "status", "priority", "spec", "test_command"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^feat-[0-9]{3,}$",
+            "description": "Feature identifier in feat-NNN format"
+          },
+          "name": { "type": "string", "minLength": 1 },
+          "status": {
+            "type": "string",
+            "enum": ["failing", "in_progress", "passing"]
+          },
+          "priority": { "type": "integer", "minimum": 1 },
+          "spec": {
+            "type": "string",
+            "description": "Path to spec directory, e.g. docs/features/feat-001/"
+          },
+          "test_command": {
+            "type": "string",
+            "description": "Shell command that exits 0 when the feature is verified"
+          },
+          "owner_session": {
+            "type": ["string", "null"],
+            "description": "ISO-8601 timestamp of last session that touched this feature"
+          },
+          "depends_on": {
+            "type": "array",
+            "items": { "type": "string", "pattern": "^feat-[0-9]{3,}$" },
+            "description": "Feature IDs that must be passing before this feature can start"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": true
+}

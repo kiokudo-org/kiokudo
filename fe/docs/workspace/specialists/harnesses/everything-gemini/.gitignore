@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+.venv/
+env/
+venv/
+__pycache__/
+*.pyc
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/*.json
+.agents/
+
+# Build & Logs
+*.log
+dist/
+*.tgz
+harness2-workspace/
+everything-gemini-bundle/

@@ -1,0 +1,35 @@
+{
+  "_comment": "Issue registry — the bridge between local agent state and GitHub Issues. Agents update this file AND sync to GitHub Issues via the `github` MCP server. Never delete entries — close them.",
+  "_schema": {
+    "id": "string — ISS-NNN (local) or GH-NNN (GitHub issue number once created)",
+    "title": "string — concise one-line title",
+    "type": "bug | feature | security | entropy | blocker | improvement | question",
+    "status": "open | in_progress | resolved | wontfix",
+    "priority": "critical | high | medium | low",
+    "feature_ref": "feat-NNN or null — links to features.json entry if applicable",
+    "github_issue": "integer or null — GitHub issue number once synced",
+    "github_url": "string or null — full GitHub issue URL",
+    "reported_session": "ISO timestamp of session that opened this issue",
+    "closed_session": "ISO timestamp or null",
+    "description": "string — what is broken or needed",
+    "reproduction": "string or null — steps to reproduce (bugs only)",
+    "notes": "string or null — agent notes, attempts, findings"
+  },
+  "issues": [
+    {
+      "id": "ISS-001",
+      "title": "Bootstrap: no implementation code exists yet",
+      "type": "feature",
+      "status": "open",
+      "priority": "high",
+      "feature_ref": "feat-001",
+      "github_issue": null,
+      "github_url": null,
+      "reported_session": "2026-02-28T00:00:00Z",
+      "closed_session": null,
+      "description": "All five features in features.json are marked failing. The harness scaffolding is complete but the actual implementation (initializer agent, session agent, entropy agent, PTY tools, CI layer tests) has not been built yet.",
+      "reproduction": null,
+      "notes": "Start with feat-001 (harness initializer). Read docs/features/feat-001/requirements.md before writing any code."
+    }
+  ]
+}

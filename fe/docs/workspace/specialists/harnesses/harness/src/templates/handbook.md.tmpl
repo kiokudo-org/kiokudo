@@ -1,0 +1,40 @@
+---
+title: <FEATURE_NAME>
+tracks:
+  - <PATHS_WHOSE_CHANGE_CAN_MAKE_THIS_HANDBOOK_WRONG>
+last_reviewed: <DATE>
+---
+
+# <FEATURE_NAME> — handbook
+
+<One sentence on the scope. Spec: [<name>](../spec/<name>.md).>
+
+<!--
+Only what an agent cannot read quickly in the code. Target 30-60 lines,
+80 at most, bullets. Keep only the sections that have content, in this
+order. Never describe files, functions, routes or fields one by one.
+-->
+
+## Start here
+
+- [`<path/to/entry>`](../../<path/to/entry>) — <what it is the entry to>
+
+## Invariants
+
+- <a rule that holds across several files and that no single file states>
+
+## Traps
+
+- <non-obvious behaviour, and why the next reader must not "fix" it>
+
+## Outside the repo
+
+- <setting in a dashboard, external registration, secret — and how to mirror it>
+
+## Procedures
+
+- <manual checklist, rotation, step nobody can automate>
+
+## Debug
+
+- **<symptom>** — <cause, when it is not visible from the symptom>

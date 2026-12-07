@@ -1,0 +1,15 @@
+node_modules/
+dist/
+coverage/
+*.tgz
+
+.vscode/
+.harness-overrides/
+.vaubaan/
+
+.DS_Store
+*.log
+.env
+.env.local
+
+.vitest-cache/

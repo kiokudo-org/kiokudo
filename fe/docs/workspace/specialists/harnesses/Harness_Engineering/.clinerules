@@ -1,0 +1,21 @@
+# Harness Engineering — Cline Rules
+
+Read `AGENTS.md` at the project root first. This file extends it for Cline.
+
+## Session protocol
+1. `bash init.sh` — verify environment
+2. Read `claude-progress.txt` (last 30 lines), `features.json`, `issues.json`
+3. Check `agents.json` — register your session and claim a feature
+4. Implement exactly one feature. Update `agents.json` heartbeat during the session.
+
+## Skills
+`@session-start` `@session-end` `@implement-feature` `@new-feature` `@run-tests`
+`@create-issue` `@delegate-subagent` `@entropy-check` `@write-adr`
+
+## Non-negotiable rules
+- One feature per session — no scope creep
+- No WIP commits on `main`
+- Dependency layers: `Types → Config → Repo → Service → Runtime → UI`
+- Blocked shell commands: `rm`, `del`, `rmdir`, `kill`, `sudo`, `&&`, `||`
+- All issues go in `issues.json` AND GitHub Issues (via `github` MCP)
+- `claude-progress.txt` and `agents.json` must be updated at session end

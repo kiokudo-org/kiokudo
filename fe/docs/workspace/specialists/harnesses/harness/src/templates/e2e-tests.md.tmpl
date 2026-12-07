@@ -1,0 +1,33 @@
+---
+title: E2E test plan
+tracks:
+  - <RUNNER_CONFIG_AND_TEST_INFRASTRUCTURE>
+last_reviewed: <DATE>
+---
+
+# E2E test plan
+
+<!--
+Never list the covered scenarios: the describe()/it() titles of the test
+files are their source of truth. Document what the code cannot tell.
+Target 20-50 lines, bullets. Do not restate the runner config.
+-->
+
+## Scope
+
+- The complete system against real or staging dependencies, on the user flows that cannot be validated in [integration](./integration-tests.md).
+- <project-specific boundary>
+
+## Stack
+
+- <framework, test environment, core mocks / fixtures — with the *why* of a non-obvious choice>
+
+## Conventions
+
+- <where the tests live and how they are found>
+- <shared fixtures, cleanup, rules that protect shared state>
+- Dedicated test org / project: `<name>`; orphaned resource sweeper: `<script>`
+
+## Known gaps
+
+- ⚠️ **<what is not tested>** (spec [<name>](../spec/<name>.md)) — <reason, priority>

@@ -1,0 +1,18 @@
+# claude-progress.txt
+# Append-only session handoff log. Never delete entries.
+# Format per entry:
+#
+#   --- SESSION <ISO-8601> | Agent: <provider/model> | Feature: <id>
+#   DONE:  what was completed
+#   NEXT:  what the next session should do first
+#   NOTES: anything the next agent must know
+#   ---
+
+--- SESSION 2026-02-28T00:00:00Z | Agent: claude-sonnet-4-6 (Claude Code) | Feature: bootstrap
+DONE:  Created CLAUDE.md, AGENTS.md, init.sh, features.json, claude-progress.txt,
+       skills/, harness/, docs/ structure, provider configs, CI workflows.
+NEXT:  Implement feat-001 (harness initializer agent). Read docs/features/feat-001/
+       requirements.md before touching any code. Run bash init.sh first.
+NOTES: Repository is empty except for harness scaffolding. All 5 features are
+       marked "failing" — this is correct. Start with feat-001, priority 1.
+---

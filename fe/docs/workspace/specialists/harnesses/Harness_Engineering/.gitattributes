@@ -1,0 +1,16 @@
+# Normalize line endings
+* text=auto
+
+# Shell scripts — always LF
+*.sh text eol=lf
+
+# Skills and prompts — always LF
+*.skill.md text eol=lf
+*.agent.md text eol=lf
+
+# JSON state files — always LF (cross-platform consistency)
+*.json text eol=lf
+
+# YAML configs — always LF
+*.yaml text eol=lf
+*.yml text eol=lf

@@ -1,0 +1,113 @@
+name: Entropy Agent (scheduled)
+
+on:
+  # Run every Sunday at 02:00 UTC — after a sprint of coding sessions
+  schedule:
+    - cron: "0 2 * * 0"
+  # Also allow manual trigger
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: "Why is entropy being run manually?"
+        required: false
+        default: "Manual trigger"
+
+jobs:
+  entropy-report:
+    name: Entropy scan
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate features.json integrity
+        run: |
+          python3 - <<'EOF'
+          import json, sys
+
+          with open("features.json") as f:
+              data = json.load(f)
+
+          in_progress = [
+              f for f in data["features"] if f["status"] == "in_progress"
+          ]
+          passing = [f for f in data["features"] if f["status"] == "passing"]
+          failing = [f for f in data["features"] if f["status"] == "failing"]
+
+          print(f"Feature summary:")
+          print(f"  Passing:     {len(passing)}")
+          print(f"  Failing:     {len(failing)}")
+          print(f"  In progress: {len(in_progress)}")
+
+          if in_progress:
+              print("\nWARNING: Features stuck in_progress:")
+              for f in in_progress:
+                  print(f"  - {f['id']}: {f['name']} (session: {f.get('owner_session','unknown')})")
+          EOF
+
+      - name: Check for missing spec files
+        run: |
+          python3 - <<'EOF'
+          import json, os
+
+          with open("features.json") as f:
+              data = json.load(f)
+
+          for feat in data["features"]:
+              spec = feat.get("spec", "")
+              if not spec:
+                  continue
+              for required in ["requirements.md", "design.md", "tasks.md"]:
+                  path = os.path.join(spec, required)
+                  if not os.path.isfile(path):
+                      print(f"MISSING: {path} (feature: {feat['id']})")
+          EOF
+
+      - name: Scan for TODOs and FIXMEs
+        run: |
+          echo "=== TODOs and FIXMEs ==="
+          grep -rn --include="*.py" --include="*.js" --include="*.ts" --include="*.sh" \
+            -e "TODO" -e "FIXME" . \
+            --exclude-dir=".git" \
+            --exclude-dir="node_modules" \
+            || echo "None found."
+
+      - name: Dead reference scan
+        run: |
+          python3 - <<'EOF'
+          import os, re
+
+          def check_refs_in_file(filepath):
+              content = open(filepath, errors="ignore").read()
+              # Find markdown links [text](path) that are local
+              links = re.findall(r'\[.*?\]\(((?!http)[^)]+)\)', content)
+              broken = []
+              base = os.path.dirname(filepath)
+              for link in links:
+                  target = os.path.normpath(os.path.join(base, link))
+                  if not os.path.exists(target):
+                      broken.append((filepath, link))
+              return broken
+
+          broken_all = []
+          for root, dirs, files in os.walk("."):
+              dirs[:] = [d for d in dirs if d not in (".git", "node_modules", ".worktrees")]
+              for f in files:
+                  if f.endswith(".md"):
+                      broken_all.extend(check_refs_in_file(os.path.join(root, f)))
+
+          if broken_all:
+              print("Broken markdown references:")
+              for fp, link in broken_all:
+                  print(f"  {fp} → {link}")
+          else:
+              print("No broken markdown references found.")
+          EOF
+
+      - name: Summary
+        run: |
+          echo ""
+          echo "Entropy scan complete. Review warnings above."
+          echo "To fix issues: run @entropy-check in your agent session."

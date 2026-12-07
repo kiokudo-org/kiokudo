@@ -1,0 +1,294 @@
+schema_version: '1.0'
+registry_type: workflows
+last_verified: '2026-12-06'
+workflows:
+- id: WF-SLR-01-PROTOCOL
+  name: 'SLR Stage 1: Protocol v1.0 & Title/Abstract Recall Calibration'
+  description: Drafts RBL-1 Protocol v1.0, 2-stream IC-P/IC-I criteria, and Title/Abstract search strings, calibrated via
+    dry-run seed recall on 14 core + 15 watchlist papers.
+  source_repo: PRJ-LOCAL
+  source_commit: milestone-b-design
+  research_stage:
+  - stage_01_protocol_validation
+  role_profile: slr-methodologist
+  activation_conditions: Run first in Milestone E (Phase 1) before any formal database export.
+  dependencies:
+  - ART-WEEK7-RBL
+  - ART-DEC-SCOPE
+  - CAP-SEARCH-TA
+  - SK-SLR-PRISMA
+  - SK-REALITY-GATE
+  input_contract: Draft scope v0.2 + 14 Week 6 core paper DOIs + 15 watchlist DOIs
+  output_contract: research/slr-v1/protocol/{review-protocol.md, ie_criteria.md, search-strings.md, calibration_report.json}
+  permissions: write_protocol_readonly_apis
+  estimated_context_cost: medium
+  validation_rules:
+  - Enforce Title/Abstract scope (no OpenAlex ?search=)
+  - '>=3 reachable open sources'
+  - Human Protocol Lock with protocol_sha256
+  fallback: Manual query calibration against scholarly web search interfaces
+  steps:
+  - Read week7_full_content.md RBL-1 Step 1-2 & scope-and-review-plan.md
+  - Draft review-protocol.md, ie_criteria.md (2-stream IC-P/IC-I), and Title/Abstract search-strings.md
+  - Run dry-run hit-count + seed-recall check via search_ta_adapter.py against 14 core + 15 watchlist DOIs
+  - Submit calibration_report.json to integrity-auditor (QG-01) and Human Researcher for Protocol Lock
+  exit_gate: QG-01
+  human_approval_required: true
+- id: WF-SLR-02-SEARCH-CORPUS
+  name: 'SLR Stages 2-3: Formal Multi-Source Export, Normalization & Dedup'
+  description: Executes formal locked multi-source exports to immutable raw/ storage, deduplicates records, detects CONFLICTING_DOI
+    rows, and emits 13-column 01_all_records.csv.
+  source_repo: PRJ-LOCAL
+  source_commit: milestone-b-design
+  research_stage:
+  - stage_02_literature_search
+  - stage_03_corpus_management
+  role_profile: slr-methodologist
+  activation_conditions: Run strictly after QG-01 passes with human-locked protocol_sha256.
+  dependencies:
+  - QG-01 PASS
+  - CAP-SEARCH-TA
+  - CAP-SLR-DEDUP
+  input_contract: Locked search-strings.md + protocol_sha256
+  output_contract: Immutable research/slr-v1/raw/* + search-log.md + 13-col 01_all_records.csv + dedup_summary.json + conflict_report.csv
+  permissions: network_readonly_public_apis + write_slr_v1_raw_and_corpus
+  estimated_context_cost: low
+  validation_rules:
+  - All 13 RBL-1 columns populated
+  - Raw - EC-D == Unique rows
+  - Blank abstract < 50% per source
+  fallback: Manual database exports ingested through dedup_merge_adapter.py
+  steps:
+  - Verify QG-01 locked protocol_sha256
+  - Run search_ta_adapter.py across >=3 sources -> immutable research/slr-v1/raw/ + search-log.md
+  - Run dedup_merge_adapter.py (EXT-01 dedupe_records.py + CONFLICTING_DOI guard) -> 13-col 01_all_records.csv
+  - Run 100% row completeness & arithmetic check (QG-02, QG-03)
+  exit_gate: QG-03
+  human_approval_required: true
+- id: WF-SLR-03-PILOT-V1
+  name: 'SLR Stages 4-6: Stratified Pilot, V1 Screening & 20% Cross-Check'
+  description: Validates V1 screening on a held-out stratified pilot (fixing ISS-02 & ISS-04), completes human-adjudicated
+    V1 screening, and runs 20% ALL-V1 blinded cross-check.
+  source_repo: PRJ-LOCAL
+  source_commit: milestone-b-design
+  research_stage:
+  - stage_04_screening_pilot
+  - stage_05_screening_v1
+  - stage_06_crosschecking
+  role_profile: slr-screening-extractor
+  activation_conditions: Run strictly after QG-03 passes.
+  dependencies:
+  - QG-03 PASS
+  - CAP-SCREEN-V1
+  - locked ie_criteria.md
+  input_contract: 01_all_records.csv + locked ie_criteria.md + human gold pilot labels
+  output_contract: pilot_metrics.json + 02_after_screening_v1.csv + crosscheck_v1.csv + crosscheck_v1_metrics.json
+  permissions: write_ai_staging_only (human signs off final V1 decisions)
+  estimated_context_cost: medium
+  validation_rules:
+  - Held-out eval != tuning sample
+  - 0 auto-excluded missing abstracts
+  - 20% sample covers INCLUDE+EXCLUDE
+  - Disclose solo_mode
+  fallback: Human manual screening via spreadsheet or Rayyan imported into slr_ledger.sqlite
+  steps:
+  - Draw stratified pilot (pos/neg/boundary/missing-abs/out-of-domain) strictly disjoint from any tuning sample
+  - Run screening_adapter.py (ISS-02 & ISS-04 fixed) + human gold evaluation -> QG-04 Human Pilot Clearance
+  - Execute checkpointed V1 screening (optional ASReview queue) with AI recommendation strictly separate from human_decision
+    -> QG-05
+  - Draw seeded 20% ALL V1 (INCLUDE + EXCLUDE) crosscheck sample; run blinded check & compute kappa (disclose solo mode) ->
+    QG-06
+  exit_gate: QG-06
+  human_approval_required: true
+- id: WF-SLR-04-FULLTEXT-SNOWBALL
+  name: 'SLR Stages 7-8: Legal OA Full-Text, V2 Screening & 1-Round Snowballing'
+  description: Retrieves legal OA PDFs, performs full-text V2 screening with near_rq tags (reconciling valid Nov 59 notes),
+    and runs 1 round backward+forward snowballing.
+  source_repo: PRJ-LOCAL
+  source_commit: milestone-b-design
+  research_stage:
+  - stage_07_fulltext_v2
+  - stage_08_snowballing
+  role_profile: slr-screening-extractor
+  activation_conditions: Run strictly after QG-06 passes.
+  dependencies:
+  - QG-06 PASS
+  - CAP-OA-RETRIEVE
+  - CAP-CIT-VERIFY-IND
+  - CAP-SLR-DEDUP
+  input_contract: 02_after_screening_v1.csv (INCLUDE + UNSURE records)
+  output_contract: research/slr-v1/papers/*.pdf + retrieval_log.csv + 03_final_included.csv + updated snowball search-log.md
+  permissions: network_readonly_legal_oa + write_slr_v1_papers_and_screening
+  estimated_context_cost: medium
+  validation_rules:
+  - Verify %PDF- header
+  - EC-A only after full legal chain
+  - Separate snowball branch via source column
+  fallback: Manual institutional/author PDF retrieval + manual Google Scholar/OpenAlex citation trace
+  steps:
+  - Resolve legal OA PDFs via EXT-02 resolve_oa.py (%PDF- check) and extract text via pymupdf
+  - Reconcile matching Nov 59 reading notes where formal ingress exists; record V2 decision & near_rq -> QG-07
+  - Select formal INCLUDE seed per RBL-1 Step 7; run 1 round back+fwd snowballing, dedup, verify_papers.py, V1+V2 -> QG-08
+  exit_gate: QG-08
+  human_approval_required: true
+- id: WF-SLR-05-SYNTHESIS-PRISMA
+  name: 'SLR Stages 9-10: 10-Column Evidence Table & Deterministic PRISMA'
+  description: Builds RBL-1 Step 9 10-column Evidence Table with >=20% extraction crosscheck, dual citation verification,
+    and deterministic ledger-computed PRISMA 2020 flow.
+  source_repo: PRJ-LOCAL
+  source_commit: milestone-b-design
+  research_stage:
+  - stage_09_evidence_extraction
+  - stage_10_prisma
+  role_profile: slr-screening-extractor
+  activation_conditions: Run strictly after QG-08 passes.
+  dependencies:
+  - QG-08 PASS
+  - CAP-CIT-VERIFY-PRIM
+  - CAP-CIT-VERIFY-IND
+  - CAP-PRISMA-DET
+  input_contract: 03_final_included.csv + legal PDFs + slr_ledger.sqlite
+  output_contract: evidence-table-merged.md (10 cols) + crosscheck_extraction.md + citation_verification_report.json + prisma_counts.json
+    + prisma-team.md + rq-evidence-map.md
+  permissions: read_pdfs_and_sqlite + write_slr_v1_synthesis
+  estimated_context_cost: medium
+  validation_rules:
+  - Pilot-extract 2-3 papers first
+  - <=10% extraction cell divergence
+  - Zero unverified citations
+  - prisma_flow.py exits 0 without --allow-unlogged
+  fallback: Manual 10-column extraction + manual audited PRISMA template
+  steps:
+  - Pilot-extract 2-3 papers to lock cell formatting before batch extraction
+  - Populate all 10 RBL-1 Step 9 columns (incl. Đối chứng & 4-Q Tin cậy) in slr_ledger.sqlite
+  - Run >=20% (min 3 papers) extraction crosscheck (<=10% divergence) + verify_citations.py + cx_verify.py -> QG-09
+  - Export PRISMA JSON from slr_ledger.sqlite and run EXT-01 prisma_flow.py (exit 0) + document 5 limitations -> QG-10
+  exit_gate: QG-10
+  human_approval_required: true
+- id: WF-RBL2-RQ-VALIDATE
+  name: 'SLR Stage 11: RBL-2 Gates P1-P5, Counter-Evidence & Paper 1 RQ Lock'
+  description: Executes RBL-2 Gates P1-P5, counter-evidence audit (+ 2-3 strongest recent papers), nearest-paper alignment,
+    and Part A/B feasibility before human locks Paper 1 RQ.
+  source_repo: PRJ-LOCAL
+  source_commit: milestone-b-design
+  research_stage:
+  - stage_11_rq_validation
+  role_profile: slr-methodologist
+  activation_conditions: Run strictly after QG-10 passes.
+  dependencies:
+  - QG-10 PASS
+  - CAP-RQ-FALSIFY
+  - CAP-CIT-VERIFY-PRIM
+  - CAP-CIT-VERIFY-IND
+  input_contract: Audited 10-column evidence-table-merged.md + rq-evidence-map.md
+  output_contract: gate_p1_p5_report.json + rq-validation.md (locked by human)
+  permissions: write_slr_v1_validation
+  estimated_context_cost: medium
+  validation_rules:
+  - All 5 gates P1-P5 pass
+  - Part A feasibility verified before Part B
+  - Compare P008/P055/P001/P052/P050
+  fallback: Manual RBL-2 Step 1-3 workbook
+  steps:
+  - Run automated RBL-2 P1-P5 gate check on evidence-table-merged.md
+  - Audit counter-evidence (near_rq >=3 incl. preprints + 2-3 strongest papers from last 12 months)
+  - Run EXT-03 reality-gate & astar-novelty + EXT-01 ara-rigor-reviewer; align nearest papers (P008, P055, P001, P052, P050)
+  - Verify Feasibility Part A BEFORE Part B -> QG-11 Human Lock of Paper 1 RQ
+  exit_gate: QG-11
+  human_approval_required: true
+- id: WF-RBL3-PROPOSAL
+  name: 'SLR Stage 12: RBL-3 Experiment Design, Proposal Freeze & Slides'
+  description: Locks 7 experimental design elements, 8-section proposal.md (+ proposal_en.docx), statistical tests, output-token
+    budget, and defense slides before git tag proposal-v1.
+  source_repo: PRJ-LOCAL
+  source_commit: milestone-b-design
+  research_stage:
+  - stage_12_experiment_design
+  role_profile: experiment-ml-engineer
+  activation_conditions: Run strictly after QG-11 locks Paper 1 RQ.
+  dependencies:
+  - QG-11 PASS
+  - CAP-EXP-STATS
+  - CAP-WRITING-PUB
+  - SK-REALITY-GATE
+  input_contract: Locked rq-validation.md + verified dataset availability
+  output_contract: research/proposal/{proposal.md, proposal_en.docx, budget_estimate.json, presentation/*}
+  permissions: write_research_proposal
+  estimated_context_cost: medium
+  validation_rules:
+  - Include output tokens + 20% buffer in API budget
+  - Verify datasets downloadable before freeze
+  - Human approves git tag proposal-v1
+  fallback: Manual RBL-3 proposal drafting following week7_full_content.md#L488-L842
+  steps:
+  - Lock 7 design elements, paired statistical test + effect size, Case 1/2/3 threshold (mini-pilot if Case 3), API budget
+    w/ output tokens
+  - Draft 8-section proposal.md & proposal_en.docx + defense slides via global ppt-master
+  - Pass RBL-3 checklist & QG-12 -> Human freeze + git tag proposal-v1
+  exit_gate: QG-12
+  human_approval_required: true
+- id: WF-ENG-VERIFY
+  name: Application, Heritage Corpus & RBL-4 Deterministic Verification
+  description: Verifies immutable corpus SHA-256, runs heritage_corpus 28 internal + 17 scraper unittests, frontend tsc --noEmit,
+    and RBL-4 experiment integrity checks.
+  source_repo: PRJ-LOCAL
+  source_commit: milestone-b-design
+  research_stage:
+  - rbl_04_experiments
+  - phase_05_product_integration
+  role_profile: experiment-ml-engineer
+  activation_conditions: Run during Milestone D smoke checks, Phase 4 corpus prep, RBL-4 experiment gates, and Phase 5 code
+    edits.
+  dependencies:
+  - CAP-HERITAGE-CORPUS
+  - Python 3.13
+  - Node 24
+  - optional PostgreSQL 15/pgvector for backend
+  input_contract: Workspace scraper/, frontend/, backend/, and (in RBL-4) research/experiments/
+  output_contract: Test pass/fail transcript + SHA-256 integrity verdict + stats_report.json audit
+  permissions: read_only_tests_and_verify
+  estimated_context_cost: low
+  validation_rules:
+  - 45/45 heritage/scraper tests PASS
+  - frontend tsc exit 0
+  - Immutable CSV SHA-256 unchanged
+  fallback: Run individual test commands listed in root AGENTS.md §4
+  steps:
+  - Verify immutable SHA-256 of scraper/crawled_artifacts_production.csv
+  - Run heritage_corpus 28 internal tests + 17 scraper unittests
+  - Run frontend tsc --noEmit and (when PostgreSQL 15/pgvector running) backend mvnw test
+  - In RBL-4, verify zero INVALID imputation, zero pilot/test leakage, and assumption-checked stats -> QG-EXP
+  exit_gate: QG-EXP
+  human_approval_required: false
+- id: WF-RBL5-PUBLISH
+  name: 'Phase 5 (RBL-5): Manuscript Verification, Citation Audit & Replication Package'
+  description: Executes dual citation verification (Primary + Independent), claim-evidence audit, secrets scan (incl. BL-07),
+    and replication-package closeout prior to submission.
+  source_repo: PRJ-LOCAL
+  source_commit: milestone-b-design
+  research_stage:
+  - rbl_05_manuscript
+  role_profile: scientific-writer
+  activation_conditions: Run strictly after QG-EXP passes with frozen RBL-4 metrics.
+  dependencies:
+  - QG-EXP PASS
+  - CAP-WRITING-PUB
+  - CAP-CIT-VERIFY-PRIM
+  - CAP-CIT-VERIFY-IND
+  - TOOL-CLAIM-FALLBACK
+  input_contract: Frozen RBL-4 stats_report.json + evidence-table-merged.md + Paper 1 manuscript draft
+  output_contract: Verified Paper 1 manuscript + citation_verification_report.json + claim_evidence_audit.json + replication_package/
+  permissions: write_manuscript_only (verified by integrity-auditor; human owns push/submission)
+  estimated_context_cost: medium
+  validation_rules:
+  - 0 unverified citations across EXT-01 + EXT-06
+  - 100% numeric claims traced
+  - 0 hardcoded secrets
+  fallback: Manual citation check + manual RBL-5b checklist
+  steps:
+  - Draft Paper 1 sections from frozen metrics using SK-ML-WRITING, SK-UNSLOP-WRITING, and SK-REPRO-STMT
+  - Run EXT-01 verify_citations.py + EXT-06 verify_papers.py/cx_verify.py + EXT-10 validate_claim_evidence.py
+  - Run secrets scan confirming zero hardcoded keys (BL-07 resolved) and zero >100 MB raw binaries
+  - Submit QG-PUB audit bundle to Human Researcher for submission / Git push approval
+  exit_gate: QG-PUB
+  human_approval_required: true

@@ -1,0 +1,32 @@
+{
+  "_comment": "Agent manifest — the live registry of who is doing what in the swarm. Updated by every agent at session start and end. The orchestrator reads this to assign work and detect stalls.",
+  "_schema": {
+    "id": "string — unique agent instance ID (provider-model-YYYYMMDD-HHMM)",
+    "provider": "claude-code | copilot | gemini-cli | cursor | roo | cline | windsurf | zed | warp | opencode | aider | goose | antigravity | codex | other",
+    "model": "string — actual model being used (e.g. claude-sonnet-4-6)",
+    "tier": "heavy | standard | fast — see docs/decisions/004-cost-tiered-model-selection.md",
+    "role": "orchestrator | coder | reviewer | tester | entropy | search",
+    "status": "idle | active | blocked | done",
+    "feature": "feat-NNN or null — current assignment",
+    "worktree": "path to worktree or null if working on main branch",
+    "session_start": "ISO-8601 or null",
+    "last_heartbeat": "ISO-8601 — update every 30 minutes during active work",
+    "session_end": "ISO-8601 or null",
+    "notes": "string or null — what the agent is doing / why it is blocked"
+  },
+  "orchestrator": {
+    "id": "orchestrator",
+    "provider": "claude-code",
+    "model": "claude-opus-4-6",
+    "tier": "heavy",
+    "role": "orchestrator",
+    "status": "idle",
+    "feature": null,
+    "worktree": null,
+    "session_start": null,
+    "last_heartbeat": null,
+    "session_end": null,
+    "notes": "Reads features.json, issues.json, and this file to assign work to the swarm."
+  },
+  "agents": []
+}

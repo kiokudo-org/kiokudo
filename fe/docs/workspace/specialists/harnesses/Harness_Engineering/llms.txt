@@ -1,0 +1,132 @@
+# Harness Engineering
+
+> A provider-agnostic template for coordinating long-running agentic AI coding swarms.
+
+## Canonical agent spec
+
+- [AGENTS.md](AGENTS.md) — read this first (all providers); must stay under 200 lines (CI enforced)
+
+## Provider-specific config
+
+- [CLAUDE.md](CLAUDE.md) — Claude Code (imports AGENTS.md via @AGENTS.md)
+- [.github/copilot-instructions.md](.github/copilot-instructions.md) — GitHub Copilot
+- [.github/instructions/harness.instructions.md](.github/instructions/harness.instructions.md) — Copilot file-scoped instructions
+- [.github/agents/harness-coding-agent.agent.md](.github/agents/harness-coding-agent.agent.md) — Copilot Coding Agent persona
+- [.gemini/GEMINI.md](.gemini/GEMINI.md) — Gemini CLI instructions
+- [.gemini/settings.json](.gemini/settings.json) — Gemini CLI: AGENTS.md via contextFileName + mcpServers
+- [.cursor/rules/harness.mdc](.cursor/rules/harness.mdc) — Cursor
+- [.roo/rules/harness.md](.roo/rules/harness.md) — Roo Code
+- [.windsurf/rules/harness.md](.windsurf/rules/harness.md) — Windsurf Wave 8+
+- [.clinerules](.clinerules) — Cline
+- [.windsurfrules](.windsurfrules) — Windsurf legacy single-file
+- [.rules](.rules) — Zed / universal fallback
+- [.goosehints](.goosehints) — Goose
+- [.aider.conf.yml](.aider.conf.yml) — Aider (read: AGENTS.md)
+- [opencode.json](opencode.json) — OpenCode (mcp key)
+- [.warp/agent-instructions.md](.warp/agent-instructions.md) — Warp AI agent panel instructions
+- [.zed/settings.json](.zed/settings.json) — Zed (context_servers key — different from mcpServers)
+
+## MCP servers (execution layer)
+
+MCP config files — wire protocol identical, only filename and top-level key differ:
+
+- [.mcp.json](.mcp.json) — Claude Code (key: `mcpServers`)
+- [.vscode/mcp.json](.vscode/mcp.json) — VS Code / GitHub Copilot (key: `servers` ← different!)
+- [.gemini/settings.json](.gemini/settings.json) — Gemini CLI (key: `mcpServers`)
+- [.cursor/mcp.json](.cursor/mcp.json) — Cursor (key: `mcpServers`)
+- [.roo/mcp.json](.roo/mcp.json) — Roo Code (key: `mcpServers`)
+
+Servers: `filesystem`, `git`, `memory`, `fetch`, `playwright`, `sequential-thinking`, `github`, `deepwiki`, `context7`
+
+Grounding servers (query before any library call): `deepwiki` (https://mcp.deepwiki.com/mcp), `context7` (https://mcp.context7.com/mcp)
+
+## Project state
+
+- [features.json](features.json) — feature registry with pass/fail status
+- [issues.json](issues.json) — bug/blocker registry (mirrors GitHub Issues)
+- [agents.json](agents.json) — live swarm manifest: who is doing what, tier, heartbeat
+- [claude-progress.txt](claude-progress.txt) — session handoff log (append-only)
+
+## JSON Schemas (validation)
+
+- [schemas/features.schema.json](schemas/features.schema.json) — validates features.json entries
+- [schemas/agents.schema.json](schemas/agents.schema.json) — validates agents.json entries
+- [schemas/issues.schema.json](schemas/issues.schema.json) — validates issues.json entries
+
+## Protocol
+
+- [.well-known/agent-card.json](.well-known/agent-card.json) — A2A agent card v0.3 (Google A2A / Linux Foundation protocol)
+
+## Skills
+
+- [session-start](skills/session-start.skill.md) — T2: orient a new session, register in agents.json
+- [session-end](skills/session-end.skill.md) — T2: test → verification.md → commit → handoff
+- [implement-feature](skills/implement-feature.skill.md) — T2: spec-driven implementation
+- [new-feature](skills/new-feature.skill.md) — T2: scaffold a new feature entry + spec files
+- [run-tests](skills/run-tests.skill.md) — T2/T3: focused testing protocol
+- [create-issue](skills/create-issue.skill.md) — T3: log issue locally + GitHub
+- [delegate-subagent](skills/delegate-subagent.skill.md) — T1: spawn and brief a subagent in a worktree
+- [entropy-check](skills/entropy-check.skill.md) — T3: find and fix accumulated drift
+- [write-adr](skills/write-adr.skill.md) — T1: record architecture decisions
+- [assign-agent](skills/assign-agent.skill.md) — T1: orchestrator-only assignment workflow
+
+## Agent prompts
+
+- [Initializer](harness/initializer/prompt.md) — T1: first-session setup
+- [Session coding agent](harness/session/prompt.md) — T2: per-session implementation
+- [Entropy agent](harness/entropy/prompt.md) — T3: weekly cleanup scan
+- [Orchestrator](harness/orchestrator/prompt.md) — T1: swarm coordination and tier routing
+
+## Docs
+
+- [Constitution](docs/constitution.md) — project identity, values, and architecture invariants
+- [ADR template](docs/decisions/000-template.md)
+- [ADR 001: Provider-agnostic harness](docs/decisions/001-provider-agnostic-harness.md)
+- [ADR 002: A2A subagent delegation](docs/decisions/002-a2a-subagent-delegation.md)
+- [ADR 003: spec-kit alignment](docs/decisions/003-spec-kit-alignment.md)
+- [ADR 004: Cost-tiered model selection](docs/decisions/004-cost-tiered-model-selection.md)
+- [Governance](docs/governance.md) — autonomy scope, OWASP top 10, guardrails, observability
+- [Project structure](docs/project-structure.md) — scaffold rules, naming conventions, secrets, version control
+- [Feature spec TEMPLATE](docs/features/TEMPLATE/) — requirements.md, design.md, tasks.md, verification.md
+
+## Feature specs (active backlog)
+
+- [feat-001: Harness initializer agent](docs/features/feat-001/requirements.md)
+- [feat-002: Session coding agent](docs/features/feat-002/requirements.md)
+- [feat-003: Entropy / cleanup agent](docs/features/feat-003/requirements.md)
+- [feat-004: PTY MCP server tool definitions](docs/features/feat-004/requirements.md)
+- [feat-005: CI structural layer tests](docs/features/feat-005/requirements.md)
+
+## CI
+
+- [harness-checks.yml](.github/workflows/harness-checks.yml) — structural integrity, schema validation, AGENTS.md line budget, layer order, feature specs, secret scan, progress log
+- [entropy-agent.yml](.github/workflows/entropy-agent.yml) — scheduled weekly entropy scan
+- [agentic-code-review.yml](.github/workflows/agentic-code-review.yml) — PR validation
+
+## GitHub Agentic Workflows
+
+- [.github/agentic-workflows/triage.md](.github/agentic-workflows/triage.md) — auto-label issues, link feat-NNN references, escalate security
+- [.github/agentic-workflows/pr-review.md](.github/agentic-workflows/pr-review.md) — validate PRs: feat ref, progress log, passing status, no critical issues
+- [.github/agentic-workflows/entropy.md](.github/agentic-workflows/entropy.md) — weekly cron: open issues for stale features, missing verification.md, broken links
+
+## Hooks (Claude Code)
+
+- [.claude/settings.json](.claude/settings.json) — hook configuration
+- [.claude/hooks/pre_bash_guard.py](.claude/hooks/pre_bash_guard.py) — blocks dangerous shell commands
+- [.claude/hooks/post_lint_check.py](.claude/hooks/post_lint_check.py) — lints modified files
+- [.claude/hooks/stop_progress_check.py](.claude/hooks/stop_progress_check.py) — warns if progress not updated
+
+## Tests
+
+- [tests/test_initializer.sh](tests/test_initializer.sh) — feat-001: validates harness structural files
+- [tests/test_session_agent.sh](tests/test_session_agent.sh) — feat-002: validates session state and skills
+- [tests/test_entropy_agent.sh](tests/test_entropy_agent.sh) — feat-003: validates entropy agent preconditions
+- [tests/test_pty_tools.sh](tests/test_pty_tools.sh) — feat-004: validates PTY sandbox config and hooks
+- [tests/test_layer_constraints.sh](tests/test_layer_constraints.sh) — feat-005: validates src/ layer dependency order
+
+## PTY sandbox
+
+- [.vscode/pty-mcp-server.yaml](.vscode/pty-mcp-server.yaml) — PTY sandbox config: blocklist, timeout
+- [.vscode/pty-mcp-server/tools/tools-list.json](.vscode/pty-mcp-server/tools/tools-list.json) — tool declarations
+- [.vscode/pty-mcp-server/prompts/build_web_service.md](.vscode/pty-mcp-server/prompts/build_web_service.md) — sample prompt
+- [src/README.md](src/README.md) — layer structure explanation for src/
